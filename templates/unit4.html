@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Unit IV: PDA &amp; Turing Machines | FLAT Syntax Lab{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="page-kicker">Unit IV • Pushdown Automata &amp; Turing Machines</p>
+    <h1 class="page-title">Stack-Based PDA, Instantaneous Descriptions &amp; Turing Machine Tape Simulator</h1>
+    <p class="page-subtitle">
+      Visualize stack transitions for balanced parentheses and aⁿbⁿ, simulate unary addition on a Turing Machine tape,
+      and examine the limits of decidability.
+    </p>
+  </div>
+</header>
+
+<section class="theory-strip" aria-label="Unit IV Theory and Application">
+  <div class="theory-cell">
+    <h2>Theoretical Foundation</h2>
+    <p>
+      Pushdown Automata augment finite control with an unbounded LIFO stack to recognize context-free languages.
+      Turing Machines add a two-way read/write tape, capturing all effectively computable algorithms.
+    </p>
+  </div>
+  <div class="theory-cell">
+    <h2>Real-World Application</h2>
+    <p>
+      Compilers rely on stack-driven parsers to match nested brackets, function calls, and block scopes
+      (<span class="mono-pill">{ ... }</span>), which finite automata alone cannot count arbitrarily deep.
+    </p>
+  </div>
+</section>
+
+<section class="pane" id="unit4-tabs" aria-labelledby="unit4-sim-title">
+  <div class="pane-header">
+    <h2 id="unit4-sim-title" class="pane-title">PDA &amp; Turing Machine Workbench</h2>
+  </div>
+
+  <div class="tablist" role="tablist" aria-label="Unit IV Simulators">
+    <button type="button" role="tab" id="u4-tab-pda" class="tab-btn" aria-selected="true">1. PDA: Balanced Parentheses</button>
+    <button type="button" role="tab" id="u4-tab-dpda" class="tab-btn" aria-selected="false">2. DPDA: aⁿbⁿ</button>
+    <button type="button" role="tab" id="u4-tab-tm" class="tab-btn" aria-selected="false">3. TM: Unary Addition</button>
+    <button type="button" role="tab" id="u4-tab-halt" class="tab-btn" aria-selected="false">4. Undecidability &amp; Halting Problem</button>
+  </div>
+
+  <!-- Tab 1: Balanced Parentheses PDA -->
+  <div role="tabpanel" aria-labelledby="u4-tab-pda">
+    <div class="tabpanel-inner">
+      <div class="field-row">
+        <div class="field-group" style="flex:1 1 240px;">
+          <label for="pda-input" class="field-label">Input delimiters or expression</label>
+          <input id="pda-input" type="text" value="({[]})">
+        </div>
+        <button id="pda-run-btn" type="button" class="btn btn-primary">Run All</button>
+        <button id="pda-prev-btn" type="button" class="btn">Prev Step</button>
+        <button id="pda-next-btn" type="button" class="btn">Next Step</button>
+      </div>
+      <div class="preset-bar">
+        <button type="button" class="btn btn-sm u4-preset" data-mode="pda" data-val="({[]})">({[]})</button>
+        <button type="button" class="btn btn-sm u4-preset" data-mode="pda" data-val="((a+b)*[c])">((a+b)*[c])</button>
+        <button type="button" class="btn btn-sm u4-preset" data-mode="pda" data-val="([)]">([)] (mismatch)</button>
+        <button type="button" class="btn btn-sm u4-preset" data-mode="pda" data-val="((()">((() (unclosed)</button>
+      </div>
+      <div id="pda-status"></div>
+
+      <div class="workbench-split">
+        <div class="pane-body" style="padding:0;">
+          <div style="display:flex; gap:1rem; align-items:flex-start; flex-wrap:wrap;">
+            <div>
+              <h3 class="field-label" style="margin:0 0 0.35rem;">Live Stack (<span id="pda-step-lbl">Step 0</span>)</h3>
+              <div id="pda-stack-box" class="stack-visual" aria-label="PDA Stack"></div>
+            </div>
+            <div style="flex:1 1 240px;">
+              <h3 class="field-label" style="margin:0 0 0.35rem;">PDA State Diagram</h3>
+              <div id="pda-svg" class="diagram-canvas"></div>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="pda-id-cap">
+          <table class="data-table">
+            <caption id="pda-id-cap">Instantaneous Descriptions (q, remaining, stack)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Step</th>
+                <th scope="col">Read</th>
+                <th scope="col">Action</th>
+                <th scope="col">ID (q, w, γ)</th>
+              </tr>
+            </thead>
+            <tbody id="pda-id-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: DPDA a^n b^n -->
+  <div role="tabpanel" aria-labelledby="u4-tab-dpda" hidden>
+    <div class="tabpanel-inner">
+      <div class="field-row">
+        <div class="field-group" style="flex:1 1 220px;">
+          <label for="dpda-input" class="field-label">Input over {a, b} (L = { aⁿbⁿ | n ≥ 1 })</label>
+          <input id="dpda-input" type="text" value="aaabbb">
+        </div>
+        <button id="dpda-run-btn" type="button" class="btn btn-primary">Simulate DPDA</button>
+      </div>
+      <div class="preset-bar">
+        <button type="button" class="btn btn-sm u4-preset" data-mode="dpda" data-val="aaabbb">aaabbb</button>
+        <button type="button" class="btn btn-sm u4-preset" data-mode="dpda" data-val="ab">ab</button>
+        <button type="button" class="btn btn-sm u4-preset" data-mode="dpda" data-val="aab">aab</button>
+        <button type="button" class="btn btn-sm u4-preset" data-mode="dpda" data-val="aba">aba</button>
+      </div>
+      <div id="dpda-status"></div>
+      <div class="workbench-split">
+        <div id="dpda-svg" class="diagram-canvas"></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="dpda-id-cap">
+          <table class="data-table">
+            <caption id="dpda-id-cap">Deterministic PDA Instantaneous Descriptions</caption>
+            <thead>
+              <tr>
+                <th scope="col">Step</th>
+                <th scope="col">Symbol</th>
+                <th scope="col">Action</th>
+                <th scope="col">ID (q, w, γ)</th>
+              </tr>
+            </thead>
+            <tbody id="dpda-id-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Turing Machine -->
+  <div role="tabpanel" aria-labelledby="u4-tab-tm" hidden>
+    <div class="tabpanel-inner">
+      <div class="field-row">
+        <div class="field-group" style="flex:1 1 240px;">
+          <label for="tm-input" class="field-label">Unary addition tape (1ᵐ01ⁿ, e.g. 111011 = 3 + 2)</label>
+          <input id="tm-input" type="text" value="111011">
+        </div>
+        <button id="tm-run-btn" type="button" class="btn btn-primary">Run to Halt</button>
+        <button id="tm-prev-btn" type="button" class="btn">Prev</button>
+        <button id="tm-next-btn" type="button" class="btn">Next</button>
+        <button id="tm-reset-btn" type="button" class="btn">Step 0</button>
+      </div>
+      <div class="preset-bar">
+        <button type="button" class="btn btn-sm u4-preset" data-mode="tm" data-val="111011">3 + 2 (111011)</button>
+        <button type="button" class="btn btn-sm u4-preset" data-mode="tm" data-val="1101">2 + 1 (1101)</button>
+        <button type="button" class="btn btn-sm u4-preset" data-mode="tm" data-val="10111">1 + 3 (10111)</button>
+        <button type="button" class="btn btn-sm u4-preset" data-mode="tm" data-val="111">missing 0 (reject)</button>
+      </div>
+      <div id="tm-status"></div>
+
+      <div>
+        <h3 class="field-label" style="margin:0 0 0.4rem;">
+          Tape &amp; Read/Write Head (<span id="tm-step-meta" class="mono-pill">Step 0</span>)
+        </h3>
+        <div id="tm-tape-strip" class="tm-tape-strip" aria-live="polite"></div>
+      </div>
+
+      <div class="workbench-split">
+        <div id="tm-svg" class="diagram-canvas"></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tm-trace-cap">
+          <table class="data-table">
+            <caption id="tm-trace-cap">Turing Machine Execution Trace</caption>
+            <thead>
+              <tr>
+                <th scope="col">Step</th>
+                <th scope="col">State</th>
+                <th scope="col">Rule</th>
+                <th scope="col">Tape</th>
+              </tr>
+            </thead>
+            <tbody id="tm-trace-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 4: Halting Problem -->
+  <div role="tabpanel" aria-labelledby="u4-tab-halt" hidden>
+    <div class="tabpanel-inner">
+      <div class="status-banner is-info">
+        <span class="status-badge is-neutral">UNDECIDABLE</span>
+        <span>
+          <strong>The Halting Problem</strong> asks: can a single Turing Machine <span class="mono-pill">H(P, x)</span> decide for every
+          program P and input x whether P(x) eventually halts or loops forever? Alan Turing proved in 1936
+          that no such general decider H can exist.
+        </span>
+      </div>
+      <div class="dual-grid">
+        <div class="pane-body" style="padding:0;">
+          <h3 class="field-label" style="margin:0;">Diagonalization Proof Outline</h3>
+          <ol class="rule-list">
+            <li>1. Assume a decider H(P, x) exists: outputs HALTS or LOOPS.</li>
+            <li>2. Construct adversary D(P): run H(P, P).</li>
+            <li>3. If H(P, P) == HALTS, then D(P) loops forever.</li>
+            <li>4. If H(P, P) == LOOPS, then D(P) halts immediately.</li>
+            <li>5. Run D(D): D halts iff D loops — logical contradiction!</li>
+          </ol>
+        </div>
+        <div class="pane-body" style="padding:0;">
+          <h3 class="field-label" style="margin:0;">Why This Matters for Compilers</h3>
+          <p class="field-hint" style="font-size:0.88rem; color:var(--text-secondary); margin:0;">
+            Because general program halting and semantic equivalence are undecidable (Rice's Theorem),
+            compilers rely on decidable syntactic checks (DFAs for tokens, CFGs/PDAs for syntax) rather than
+            attempting exact verification of arbitrary runtime behavior.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/unit4.js') }}"></script>
+{% endblock %}

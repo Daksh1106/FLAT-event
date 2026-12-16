@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Overview &amp; Syllabus | FLAT Syntax Lab{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="page-kicker">Formal Language &amp; Automata Theory • B.Tech II</p>
+    <h1 class="page-title">Programming Language Syntax &amp; Validation Workbench</h1>
+    <p class="page-subtitle">
+      An educational laboratory connecting automata theory, regular expressions, context-free grammars,
+      pushdown automata, Turing machines, and normal forms to real lexical and syntactic analysis.
+    </p>
+  </div>
+  <a href="{{ url_for('validator_page') }}" class="btn btn-primary" style="text-decoration:none;">
+    Open Syntax Validator →
+  </a>
+</header>
+
+<section class="pane" aria-labelledby="quick-probe-title">
+  <div class="pane-header">
+    <h2 id="quick-probe-title" class="pane-title">Quick Statement Probe (Live C++ Lexer &amp; Parser)</h2>
+    <span class="mono-pill">C++17 + Flask Subprocess</span>
+  </div>
+  <div class="pane-body">
+    <form id="quick-probe-form" class="field-row">
+      <div class="field-group" style="flex:1 1 320px;">
+        <label for="quick-code-input" class="field-label">C++-style statement</label>
+        <input id="quick-code-input" type="text" value="int sum = a + b;" autocomplete="off">
+      </div>
+      <button type="submit" class="btn btn-primary">Validate</button>
+      <a href="{{ url_for('validator_page') }}" class="btn" style="text-decoration:none;">Full Workbench</a>
+    </form>
+    <div id="quick-probe-result"></div>
+  </div>
+</section>
+
+<section class="pane" aria-labelledby="syllabus-matrix-title">
+  <div class="pane-header">
+    <h2 id="syllabus-matrix-title" class="pane-title">Syllabus Coverage &amp; Module Matrix</h2>
+    <span class="mono-pill">5 Units + Central Validator</span>
+  </div>
+  <div class="pane-body">
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="syllabus-matrix-title">
+      <table class="data-table">
+        <caption class="visually-hidden">Mapping of FLAT syllabus units to real-world compiler applications and implemented simulations</caption>
+        <thead>
+          <tr>
+            <th scope="col">Module</th>
+            <th scope="col">Syllabus Topics</th>
+            <th scope="col">Real-World Application</th>
+            <th scope="col">Implemented C++ Engine</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono"><strong>Central</strong></td>
+            <td>Tokenization, Context-Free Grammar, Recursive-Descent Parsing</td>
+            <td>Compiler front-end lexical &amp; syntax error diagnostics</td>
+            <td>Lexer + Recursive-Descent AST + Graphviz Parse Tree</td>
+            <td><a class="syllabus-table-link" href="{{ url_for('validator_page') }}">Launch →</a></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Unit I</strong></td>
+            <td>DFA, NFA, ε-NFA, Subset Construction (ε-NFA → DFA)</td>
+            <td>Lexical analyzers recognizing identifiers &amp; keywords</td>
+            <td>Step-by-step DFA/NFA/ε-NFA trace + ε-closure subset builder</td>
+            <td><a class="syllabus-table-link" href="{{ url_for('unit1_page') }}">Launch →</a></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Unit II</strong></td>
+            <td>Regular Expressions, Algebraic Laws, DFA Minimization, Myhill-Nerode, Non-Regularity</td>
+            <td>Input pattern validation, token specs, minimal scanners</td>
+            <td>Thompson NFA + Table-Filling Minimization + Pumping Lemma</td>
+            <td><a class="syllabus-table-link" href="{{ url_for('unit2_page') }}">Launch →</a></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Unit III</strong></td>
+            <td>Context-Free Grammars, Parse Trees, Ambiguity &amp; Precedence Elimination</td>
+            <td>Expression parsing with operator precedence &amp; associativity</td>
+            <td>Dual-tree Ambiguous Parser + Unambiguous E/T/F Parser</td>
+            <td><a class="syllabus-table-link" href="{{ url_for('unit3_page') }}">Launch →</a></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Unit IV</strong></td>
+            <td>PDA, Instantaneous Descriptions, DPDA, Turing Machines, Halting Problem</td>
+            <td>Nested delimiter matching, call-stack parsing, computability</td>
+            <td>Stack PDA + DPDA (aⁿbⁿ) + Unary Addition TM Tape Simulator</td>
+            <td><a class="syllabus-table-link" href="{{ url_for('unit4_page') }}">Launch →</a></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Unit V</strong></td>
+            <td>Chomsky Normal Form (CNF), Greibach Normal Form (GNF), CFL Pumping Lemma</td>
+            <td>Grammar normalization for CYK/top-down parsing &amp; language proofs</td>
+            <td>4-step CNF &amp; GNF converters + aⁿbⁿcⁿ Pumping Explorer</td>
+            <td><a class="syllabus-table-link" href="{{ url_for('unit5_page') }}">Launch →</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="theory-strip" aria-label="System Architecture Summary">
+  <div class="theory-cell">
+    <h2>Execution Pipeline</h2>
+    <p>
+      Browser requests travel as JSON to Flask (<span class="mono-pill">app.py</span>), which invokes the
+      compiled C++17 binary (<span class="mono-pill">build/flat_engine.exe</span>) over stdin/stdout and
+      renders Graphviz DOT graphs via <span class="mono-pill">dot -Tsvg</span>.
+    </p>
+  </div>
+  <div class="theory-cell">
+    <h2>Educational Scope Notice</h2>
+    <p>
+      The Syntax Validator checks a focused C++-style subset (declarations, assignments, arithmetic expressions,
+      and semicolons). It is an academic syntax verifier, not a full compiler or execution runtime.
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("quick-probe-form");
+    const input = document.getElementById("quick-code-input");
+    const out = document.getElementById("quick-probe-result");
+
+    async function runQuickProbe() {
+      try {
+        const res = await postJson("/api/validator", { code: input.value });
+        if (res.valid) {
+          renderStatusBanner(
+            out,
+            true,
+            "VALID SYNTAX",
+            `Recognized ${res.token_count} tokens across ${res.statements.length} statement(s). Open the full Syntax Validator to inspect the parse tree.`
+          );
+        } else {
+          const msg = res.errors && res.errors.length ? res.errors[0].message : "Syntax error detected.";
+          renderStatusBanner(out, false, "SYNTAX ERROR", msg);
+        }
+      } catch (err) {
+        renderStatusBanner(out, false, "ENGINE ERROR", err.message);
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runQuickProbe();
+    });
+    runQuickProbe();
+  });
+</script>
+{% endblock %}

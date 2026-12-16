@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Unit II: Regular Expressions | FLAT Syntax Lab{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="page-kicker">Unit II • Regular Expressions &amp; Languages</p>
+    <h1 class="page-title">Pattern Recognition, Algebraic Laws, DFA Minimization &amp; Pumping Lemma</h1>
+    <p class="page-subtitle">
+      Explore how regular expressions specify token patterns, verify algebraic identities, minimize states via
+      Myhill-Nerode equivalence, and prove non-regularity.
+    </p>
+  </div>
+</header>
+
+<section class="theory-strip" aria-label="Unit II Theory and Application">
+  <div class="theory-cell">
+    <h2>Theoretical RE vs. Practical Regex Engines</h2>
+    <p>
+      Theoretical regular expressions use only union (+ / |), concatenation, and Kleene star (*) and always
+      correspond to finite automata. Practical regex engines add backreferences and lookarounds that exceed
+      regular languages.
+    </p>
+  </div>
+  <div class="theory-cell">
+    <h2>Real-World Application</h2>
+    <p>
+      Used in compiler token specifications, input validation (identifiers, integers, decimals, operators),
+      and minimizing lexer DFA state tables to reduce memory footprint.
+    </p>
+  </div>
+</section>
+
+<section class="pane" id="unit2-tabs" aria-labelledby="unit2-sim-title">
+  <div class="pane-header">
+    <h2 id="unit2-sim-title" class="pane-title">Regular Languages Workbench</h2>
+    <span class="mono-pill">Thompson NFA • Table-Filling • Pumping</span>
+  </div>
+
+  <div class="tablist" role="tablist" aria-label="Unit II Modes">
+    <button type="button" role="tab" id="u2-tab-pat" class="tab-btn" aria-selected="true">1. Lexical &amp; RE Tester</button>
+    <button type="button" role="tab" id="u2-tab-law" class="tab-btn" aria-selected="false">2. Algebraic Laws</button>
+    <button type="button" role="tab" id="u2-tab-min" class="tab-btn" aria-selected="false">3. DFA Minimization &amp; Myhill-Nerode</button>
+    <button type="button" role="tab" id="u2-tab-nr" class="tab-btn" aria-selected="false">4. Non-Regular Language (aⁿbⁿ)</button>
+  </div>
+
+  <!-- Tab 1: Pattern Tester -->
+  <div role="tabpanel" aria-labelledby="u2-tab-pat">
+    <div class="tabpanel-inner">
+      <div class="workbench-split">
+        <div class="pane-body" style="padding:0;">
+          <div class="field-group">
+            <label for="u2-token-input" class="field-label">Programming Token Classifier</label>
+            <div class="field-row">
+              <input id="u2-token-input" type="text" value="25.5" style="flex:1 1 160px;">
+              <button id="u2-pat-run" type="button" class="btn btn-primary">Classify &amp; Match</button>
+            </div>
+            <div class="preset-bar">
+              <button type="button" class="btn btn-sm u2-tok-preset" data-val="price_1">price_1</button>
+              <button type="button" class="btn btn-sm u2-tok-preset" data-val="42">42</button>
+              <button type="button" class="btn btn-sm u2-tok-preset" data-val="25.5">25.5</button>
+              <button type="button" class="btn btn-sm u2-tok-preset" data-val="<=">&lt;=</button>
+              <button type="button" class="btn btn-sm u2-tok-preset" data-val="9bad">9bad</button>
+            </div>
+          </div>
+          <div id="u2-pat-status"></div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="u2-pat-cap">
+            <table class="data-table">
+              <caption id="u2-pat-cap">Token Pattern Recognition Results</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Category</th>
+                  <th scope="col">Pattern</th>
+                  <th scope="col">Match</th>
+                </tr>
+              </thead>
+              <tbody id="u2-pat-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pane-body" style="padding:0;">
+          <div class="field-row">
+            <div class="field-group" style="flex:1 1 180px;">
+              <label for="u2-re-input" class="field-label">Theoretical RE over {a,b,0,1,e}</label>
+              <input id="u2-re-input" type="text" value="(a|b)*abb">
+            </div>
+            <div class="field-group" style="flex:1 1 140px;">
+              <label for="u2-re-test" class="field-label">Test string</label>
+              <input id="u2-re-test" type="text" value="aabb">
+            </div>
+          </div>
+          <div id="u2-re-status"></div>
+          <div id="u2-re-svg" class="diagram-canvas"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Algebraic Laws -->
+  <div role="tabpanel" aria-labelledby="u2-tab-law" hidden>
+    <div class="tabpanel-inner">
+      <div class="field-row">
+        <div class="field-group" style="flex:1 1 280px;">
+          <label for="u2-law-select" class="field-label">Select Algebraic Law of Regular Expressions</label>
+          <select id="u2-law-select">
+            <option value="sum_star">Denesting Sum-Star: (a|b)* = (a*b*)*</option>
+            <option value="star_idempotence">Star Idempotence: (a*)* = a*</option>
+            <option value="distributivity">Left Distributivity: a(a|b) = aa|ab</option>
+            <option value="commutativity">Commutativity of Union: a|b = b|a</option>
+            <option value="idempotence">Idempotence of Union: a|a = a</option>
+            <option value="epsilon_identity">Epsilon Identity: ε(a|b) = a|b</option>
+          </select>
+        </div>
+        <button id="u2-law-run" type="button" class="btn btn-primary">Verify on String Corpus</button>
+      </div>
+      <div id="u2-law-status"></div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="u2-law-cap">
+        <table class="data-table">
+          <caption id="u2-law-cap">Language Membership Comparison (LHS vs RHS)</caption>
+          <thead>
+            <tr>
+              <th scope="col">String w</th>
+              <th scope="col">LHS Match</th>
+              <th scope="col">RHS Match</th>
+              <th scope="col">Agree</th>
+            </tr>
+          </thead>
+          <tbody id="u2-law-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: DFA Minimization & Myhill-Nerode -->
+  <div role="tabpanel" aria-labelledby="u2-tab-min" hidden>
+    <div class="tabpanel-inner">
+      <div class="field-row">
+        <div class="field-group" style="flex:1 1 220px;">
+          <label for="u2-min-input" class="field-label">Test equivalence on string over {a, b}</label>
+          <input id="u2-min-input" type="text" value="ba">
+        </div>
+        <button id="u2-min-run" type="button" class="btn btn-primary">Run Table-Filling Minimization</button>
+      </div>
+      <div id="u2-min-status"></div>
+      <div class="dual-grid">
+        <div>
+          <h3 class="field-label" style="margin:0 0 0.4rem;">Original 5-State DFA</h3>
+          <div id="u2-min-orig-svg" class="diagram-canvas"></div>
+        </div>
+        <div>
+          <h3 class="field-label" style="margin:0 0 0.4rem;">Minimized 3-State DFA</h3>
+          <div id="u2-min-min-svg" class="diagram-canvas"></div>
+        </div>
+      </div>
+      <div class="dual-grid">
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="u2-pair-cap">
+          <table class="data-table">
+            <caption id="u2-pair-cap">Myhill-Nerode Distinguishability Witnesses</caption>
+            <thead>
+              <tr>
+                <th scope="col">State Pair</th>
+                <th scope="col">Distinguishable?</th>
+                <th scope="col">Shortest Witness w</th>
+              </tr>
+            </thead>
+            <tbody id="u2-pair-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="u2-eq-cap">
+          <table class="data-table">
+            <caption id="u2-eq-cap">Equivalence Classes (Quotient States)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Minimal State</th>
+                <th scope="col">Merged Original States</th>
+                <th scope="col">Accepting</th>
+              </tr>
+            </thead>
+            <tbody id="u2-eq-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 4: Non-Regular Language -->
+  <div role="tabpanel" aria-labelledby="u2-tab-nr" hidden>
+    <div class="tabpanel-inner">
+      <div class="field-row">
+        <div class="field-group" style="flex:1 1 110px;">
+          <label for="u2-nr-p" class="field-label">Pumping length p</label>
+          <input id="u2-nr-p" type="number" min="1" max="8" value="3">
+        </div>
+        <div class="field-group" style="flex:1 1 110px;">
+          <label for="u2-nr-x" class="field-label">|x|</label>
+          <input id="u2-nr-x" type="number" min="0" max="7" value="1">
+        </div>
+        <div class="field-group" style="flex:1 1 110px;">
+          <label for="u2-nr-y" class="field-label">|y| (≥ 1)</label>
+          <input id="u2-nr-y" type="number" min="1" max="8" value="2">
+        </div>
+        <div class="field-group" style="flex:1 1 110px;">
+          <label for="u2-nr-i" class="field-label">Pump count i</label>
+          <input id="u2-nr-i" type="number" min="0" max="5" value="2">
+        </div>
+        <button id="u2-nr-run" type="button" class="btn btn-primary">Pump xyⁱz</button>
+      </div>
+      <div id="u2-nr-status"></div>
+      <div id="u2-nr-details" class="pane-body" style="padding:0;"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/unit2.js') }}"></script>
+{% endblock %}

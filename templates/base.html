@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FLAT Syntax Lab{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('flat-lab-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="workbench-rail">
+      <div class="rail-brand">
+        <a href="{{ url_for('index') }}" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">δ</span>
+          <span>
+            <span class="brand-title">FLAT Syntax Lab</span>
+            <span class="brand-sub">B.Tech II • Automata &amp; Parsing</span>
+          </span>
+        </a>
+        <button
+          id="nav-toggle-btn"
+          class="nav-menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+        >
+          Menu
+        </button>
+      </div>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+        <ul class="nav-list">
+          <li>
+            <a href="{{ url_for('index') }}" class="nav-link" {% if active_page == 'index' %}aria-current="page"{% endif %}>
+              <span class="nav-code">LAB</span>
+              <span>Overview &amp; Syllabus</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('validator_page') }}" class="nav-link" {% if active_page == 'validator' %}aria-current="page"{% endif %}>
+              <span class="nav-code">SYN</span>
+              <span>Syntax Validator</span>
+            </a>
+          </li>
+          <li class="nav-group-label" role="presentation">Syllabus Units</li>
+          <li>
+            <a href="{{ url_for('unit1_page') }}" class="nav-link" {% if active_page == 'unit1' %}aria-current="page"{% endif %}>
+              <span class="nav-code">U-I</span>
+              <span>Finite Automata</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('unit2_page') }}" class="nav-link" {% if active_page == 'unit2' %}aria-current="page"{% endif %}>
+              <span class="nav-code">U-II</span>
+              <span>Regular Expressions</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('unit3_page') }}" class="nav-link" {% if active_page == 'unit3' %}aria-current="page"{% endif %}>
+              <span class="nav-code">U-III</span>
+              <span>Context-Free Grammar</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('unit4_page') }}" class="nav-link" {% if active_page == 'unit4' %}aria-current="page"{% endif %}>
+              <span class="nav-code">U-IV</span>
+              <span>PDA &amp; Turing Machine</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('unit5_page') }}" class="nav-link" {% if active_page == 'unit5' %}aria-current="page"{% endif %}>
+              <span class="nav-code">U-V</span>
+              <span>Properties of CFLs</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="rail-footer">
+        <span id="engine-health-badge">Engine: checking…</span>
+        <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+      </div>
+    </aside>
+
+    <main id="main-content" class="workspace-main" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

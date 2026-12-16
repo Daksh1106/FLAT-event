@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Syntax Validator | FLAT Syntax Lab{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="page-kicker">Central Application Feature • Lexical &amp; Syntactic Analysis</p>
+    <h1 class="page-title">C++-Style Programming Syntax Validator</h1>
+    <p class="page-subtitle">
+      Tokenizes statements using finite-state recognition and validates grammatical structure using a
+      recursive-descent parser. Designed for basic declarations, assignments, and arithmetic expressions.
+    </p>
+  </div>
+  <span class="mono-pill">Educational Subset (Not a Full Compiler)</span>
+</header>
+
+<div class="workbench-split wide-right">
+  <section class="pane" aria-labelledby="editor-pane-title">
+    <div class="pane-header">
+      <h2 id="editor-pane-title" class="pane-title">Statement Input</h2>
+      <div class="preset-bar">
+        <button type="button" class="btn btn-sm preset-btn" data-code="int age = 20;">int decl</button>
+        <button type="button" class="btn btn-sm preset-btn" data-code="float price = 25.5;">float decl</button>
+        <button type="button" class="btn btn-sm preset-btn" data-code="char grade = 'A';">char decl</button>
+        <button type="button" class="btn btn-sm preset-btn" data-code="int sum = a + b;&#10;age = 25;">multi-line</button>
+        <button type="button" class="btn btn-sm preset-btn" data-code="int age = 20">missing ;</button>
+        <button type="button" class="btn btn-sm preset-btn" data-code="int 9val = a + * b;">bad syntax</button>
+      </div>
+    </div>
+
+    <div class="pane-body">
+      <div class="field-group">
+        <label for="validator-code" class="field-label">C++-style code statements</label>
+        <textarea id="validator-code" class="code-editor" spellcheck="false">int age = 20;
+float price = 25.5;
+char grade = 'A';
+int sum = a + b;
+age = 25;</textarea>
+        <span class="field-hint">
+          Supported: <span class="mono-pill">int | float | char</span> declarations, assignments,
+          identifiers, integer/decimal/char literals, <span class="mono-pill">+ - * / ( )</span>, and <span class="mono-pill">;</span>.
+        </span>
+      </div>
+
+      <div class="field-row">
+        <button id="validate-btn" type="button" class="btn btn-primary">Validate Syntax</button>
+        <button id="clear-btn" type="button" class="btn">Clear</button>
+      </div>
+
+      <div id="validator-status"></div>
+
+      <div>
+        <h3 class="field-label" style="margin:0 0 0.4rem;">Supported Grammar (CFG)</h3>
+        <ul class="rule-list">
+          <li>Program → Stmt+</li>
+          <li>Stmt → Type IDENT ('=' Expr)? ';' | IDENT '=' Expr ';'</li>
+          <li>Type → 'int' | 'float' | 'char'</li>
+          <li>Expr → Term (('+' | '-') Term)*</li>
+          <li>Term → Factor (('*' | '/') Factor)*</li>
+          <li>Factor → IDENT | INT_LIT | FLOAT_LIT | CHAR_LIT | '(' Expr ')'</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="validator-inspector" aria-labelledby="inspector-title">
+    <div class="pane-header">
+      <h2 id="inspector-title" class="pane-title">Analysis Inspector</h2>
+      <span id="token-summary-pill" class="mono-pill">0 tokens</span>
+    </div>
+
+    <div class="tablist" role="tablist" aria-label="Validation views">
+      <button type="button" role="tab" id="tab-tokens" class="tab-btn" aria-selected="true">Tokens &amp; Diagnostics</button>
+      <button type="button" role="tab" id="tab-tree" class="tab-btn" aria-selected="false">Parse Tree (Graphviz)</button>
+      <button type="button" role="tab" id="tab-trace" class="tab-btn" aria-selected="false">Grammar Derivations</button>
+    </div>
+
+    <div role="tabpanel" aria-labelledby="tab-tokens">
+      <div class="tabpanel-inner">
+        <div id="validator-errors-box"></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tokens-caption">
+          <table class="data-table">
+            <caption id="tokens-caption">Lexical Tokens Identified by C++ Scanner</caption>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Lexeme</th>
+                <th scope="col">Token Class</th>
+                <th scope="col">Line:Col</th>
+                <th scope="col">Note</th>
+              </tr>
+            </thead>
+            <tbody id="tokens-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div role="tabpanel" aria-labelledby="tab-tree" hidden>
+      <div class="tabpanel-inner">
+        <div id="validator-svg-box" class="diagram-canvas">
+          <span class="field-hint">Run validation to render the parse tree.</span>
+        </div>
+      </div>
+    </div>
+
+    <div role="tabpanel" aria-labelledby="tab-trace" hidden>
+      <div class="tabpanel-inner">
+        <ol id="grammar-trace-list" class="rule-list" style="max-block-size:360px; overflow:auto;"></ol>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/validator.js') }}"></script>
+{% endblock %}
