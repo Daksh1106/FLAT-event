@@ -1,86 +1,79 @@
 {% extends "base.html" %}
-{% block title %}Unit III: Context-Free Grammars | FLAT Syntax Lab{% endblock %}
+{% block title %}Unit 3: Context-Free Grammar | FLAT Syntax Lab{% endblock %}
 
 {% block content %}
-<header class="page-header">
-  <div>
-    <p class="page-kicker">Unit III • Context-Free Grammars</p>
-    <h1 class="page-title">Arithmetic CFG Parser, Parse Trees &amp; Ambiguity Elimination</h1>
-    <p class="page-subtitle">
-      Compare an ambiguous grammar against a rewritten precedence grammar on arithmetic expressions such as
-      <span class="mono-pill">a + b * c</span>.
-    </p>
-  </div>
+<header class="page-head">
+  <h1 class="page-title">Unit 3 — Context-Free Grammar</h1>
+  <p class="page-subtitle">
+    Parse an arithmetic expression such as <code class="mono-pill">a + b * c</code> with an ambiguous grammar and with a rewritten
+    precedence grammar, and compare the parse trees.
+  </p>
 </header>
 
-<section class="theory-strip" aria-label="Unit III Theory and Application">
-  <div class="theory-cell">
-    <h2>Theoretical Foundation</h2>
-    <p>
-      A CFG <span class="mono-pill">G = (V, T, P, S)</span> is ambiguous if some string has two or more distinct parse trees. Rewriting
-      the grammar into layered nonterminals (E, T, F) enforces operator precedence and associativity.
-    </p>
+<details class="notes">
+  <summary>Theory and real-world application</summary>
+  <div class="notes-body">
+    <div>
+      <h2>Theoretical foundation</h2>
+      <p>
+        A CFG <code class="mono-pill">G = (V, T, P, S)</code> is ambiguous if some string has two or more distinct parse trees. Rewriting
+        the grammar into layered nonterminals (E, T, F) enforces operator precedence and associativity.
+      </p>
+    </div>
+    <div>
+      <h2>Real-world application</h2>
+      <p>
+        Compiler parsers use unambiguous CFGs to build a unique abstract syntax tree, so <code class="mono-pill">a + b * c</code>
+        always evaluates the multiplication before the addition.
+      </p>
+    </div>
   </div>
-  <div class="theory-cell">
-    <h2>Real-World Application</h2>
-    <p>
-      Compiler parsers use unambiguous CFGs to construct unique Abstract Syntax Trees (ASTs) so expressions
-      like <span class="mono-pill">a + b * c</span> always evaluate multiplication before addition.
-    </p>
-  </div>
-</section>
+</details>
 
 <div class="workbench-split wide-right">
-  <section class="pane" aria-labelledby="u3-ctrl-title">
-    <div class="pane-header">
-      <h2 id="u3-ctrl-title" class="pane-title">Grammar &amp; Expression Input</h2>
+  <div class="col">
+    <div class="field-group">
+      <label for="u3-mode" class="field-label">Grammar</label>
+      <select id="u3-mode">
+        <option value="unambiguous">Unambiguous precedence grammar (E, T, F)</option>
+        <option value="ambiguous">Ambiguous grammar (E → E + E | E * E | id)</option>
+      </select>
     </div>
-    <div class="pane-body">
-      <div class="field-group">
-        <label for="u3-mode" class="field-label">Grammar Mode</label>
-        <select id="u3-mode">
-          <option value="unambiguous">Unambiguous Precedence Grammar (E, T, F)</option>
-          <option value="ambiguous">Ambiguous Grammar (E → E + E | E * E | id)</option>
-        </select>
+
+    <div class="field-group">
+      <label for="u3-expr" class="field-label">Arithmetic expression</label>
+      <div class="field-row">
+        <input id="u3-expr" type="text" value="a + b * c" style="flex:1 1 180px;" spellcheck="false" autocomplete="off">
+        <button id="u3-run-btn" type="button" class="btn btn-primary"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Parse</button>
       </div>
-
-      <div class="field-group">
-        <label for="u3-expr" class="field-label">Arithmetic Expression</label>
-        <div class="field-row">
-          <input id="u3-expr" type="text" value="a + b * c" style="flex:1 1 180px;">
-          <button id="u3-run-btn" type="button" class="btn btn-primary">Parse</button>
-        </div>
-        <div class="preset-bar">
-          <button type="button" class="btn btn-sm u3-preset" data-val="a + b * c">a + b * c</button>
-          <button type="button" class="btn btn-sm u3-preset" data-val="(a + b) * c">(a + b) * c</button>
-          <button type="button" class="btn btn-sm u3-preset" data-val="a + b + c">a + b + c</button>
-          <button type="button" class="btn btn-sm u3-preset" data-val="a + * b">a + * b (invalid)</button>
-        </div>
-      </div>
-
-      <div id="u3-status"></div>
-
-      <div>
-        <h3 class="field-label" style="margin:0 0 0.35rem;">Active Production Rules</h3>
-        <ul id="u3-grammar-rules" class="rule-list"></ul>
-      </div>
-
-      <div>
-        <h3 class="field-label" style="margin:0 0 0.35rem;">Derivation / Productions Applied</h3>
-        <ol id="u3-deriv-list" class="rule-list" style="max-block-size:210px; overflow:auto;"></ol>
+      <div class="preset-bar" role="group" aria-label="Example expressions">
+        <button type="button" class="btn btn-sm u3-preset" data-val="a + b * c">a + b * c</button>
+        <button type="button" class="btn btn-sm u3-preset" data-val="(a + b) * c">(a + b) * c</button>
+        <button type="button" class="btn btn-sm u3-preset" data-val="a + b + c">a + b + c</button>
+        <button type="button" class="btn btn-sm u3-preset" data-val="a + * b">a + * b (invalid)</button>
       </div>
     </div>
-  </section>
 
-  <section class="pane" aria-labelledby="u3-tree-title">
-    <div class="pane-header">
-      <h2 id="u3-tree-title" class="pane-title">Generated Parse Tree(s)</h2>
+    <div id="u3-status"></div>
+
+    <div class="field-group">
+      <h2 class="col-title">Active production rules</h2>
+      <ul id="u3-grammar-rules" class="rule-list"></ul>
+    </div>
+
+    <div class="field-group">
+      <h2 class="col-title">Derivation</h2>
+      <ol id="u3-deriv-list" class="rule-list scroll"></ol>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="field-row" style="justify-content:space-between; align-items:center;">
+      <h2 class="col-title">Parse tree</h2>
       <span id="u3-grouping-pill" class="mono-pill">Grouping: —</span>
     </div>
-    <div class="pane-body">
-      <div id="u3-trees-container"></div>
-    </div>
-  </section>
+    <div id="u3-trees-container"></div>
+  </div>
 </div>
 {% endblock %}
 

@@ -5,7 +5,7 @@
 An educational web application for second-year B.Tech Computer Science students demonstrating how Formal Language and Automata Theory (FLAT) powers lexical analysis, pattern matching, parsing, stack-based delimiter checking, Turing computation, and grammar normalization.
 
 ## Technology Stack
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (VS Code-style workspace: activity bar, explorer, editor tabs, bottom panel, status bar; no frontend framework, no CDN assets)
 - **Backend:** Python 3.14 + Flask 3.1
 - **Core FLAT Processing Engine:** C++17 (invoked via Python `subprocess` using JSON stdin/stdout)
 - **Visualization:** Graphviz (`dot -Tsvg`)
@@ -30,9 +30,15 @@ FLAT-Syntax-Lab/
 │   ├── normal_forms.cpp/.hpp # Unit V: CFG->CNF, CFG->GNF, CFL Pumping Lemma
 │   └── syntax_validator.cpp/.hpp # Central C++-style Lexer & Recursive-Descent Parser
 ├── templates/              # Jinja2 HTML templates (index, validator, unit1..unit5)
-├── static/                 # Stylesheets, client JS, and report assets
+├── static/
+│   ├── css/styles.css      # Workspace design system (dark default, optional light theme)
+│   └── js/
+│       ├── common.js       # postJson, status banners, tabs, grammar highlighting (shared)
+│       ├── editor.js       # Line-numbered, syntax-highlighted code editor component
+│       ├── workspace.js    # Shell: sidebar views, editor tabs, bottom panel, status bar, health check
+│       └── validator.js, unit1.js … unit5.js   # Per-page behaviour (API calls unchanged)
 ├── build/                  # Compiled C++ executable (flat_engine.exe)
-├── tests/                  # Automated pytest API & engine test suite
+├── tests/                  # pytest: API/engine tests and frontend shell checks
 └── docs/                   # Architecture, test cases, and academic report
 ```
 
@@ -59,3 +65,8 @@ FLAT-Syntax-Lab/
    python app.py
    ```
    Open `http://127.0.0.1:5050` in your browser.
+
+## Workspace Interface
+- **Activity bar / side bar:** Explorer tree (pages and each unit's tools, deep-linked), Search, FLAT Units, Settings (theme, panel behaviour, reset layout). Shortcuts: `Ctrl+B` side bar, `Ctrl+J` panel, `Ctrl+Shift+F` search, `Ctrl+Enter` validate.
+- **Bottom panel:** `Problems` (validator diagnostics with line:column, engine/backend errors), `Output` (every API request and response, SVG/DOT summarized), `Results` (latest outcome per tool), `Terminal` (read-only curl equivalents of the requests sent; nothing is executed in the browser).
+- **Status bar:** backend state comes from `GET /api/health` (re-checked every 30 s and when a request fails), plus request state, current tool, syntax mode and editor cursor position.

@@ -1,5 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
+{#- Navigation model shared by the activity bar, explorer, search, editor tabs and breadcrumbs. -#}
+{% set NAV = [
+  {'id': 'index', 'kind': 'page', 'href': url_for('index'), 'label': 'Overview', 'mode': 'Workspace', 'tools': []},
+  {'id': 'validator', 'kind': 'page', 'href': url_for('validator_page'), 'label': 'Syntax Validator', 'mode': 'C++-style subset', 'tools': []},
+  {'id': 'unit1', 'kind': 'unit', 'href': url_for('unit1_page'), 'label': 'Unit 1 — Finite Automata', 'mode': 'Finite automata',
+   'topics': 'DFA, NFA, ε-NFA, subset construction',
+   'tools': [['u1-tab-dfa', 'DFA: Identifier'], ['u1-tab-nfa', 'NFA: Ends in "ab"'], ['u1-tab-enfa', 'ε-NFA Transitions'], ['u1-tab-conv', 'ε-NFA → DFA Conversion']]},
+  {'id': 'unit2', 'kind': 'unit', 'href': url_for('unit2_page'), 'label': 'Unit 2 — Regular Expressions', 'mode': 'Regular expressions',
+   'topics': 'Regular expressions, algebraic laws, DFA minimization, pumping lemma',
+   'tools': [['u2-tab-pat', 'Lexical & RE Tester'], ['u2-tab-law', 'Algebraic Laws'], ['u2-tab-min', 'DFA Minimization'], ['u2-tab-nr', 'Non-Regular Language (aⁿbⁿ)']]},
+  {'id': 'unit3', 'kind': 'unit', 'href': url_for('unit3_page'), 'label': 'Unit 3 — Context-Free Grammar', 'mode': 'Context-free grammar',
+   'topics': 'CFGs, parse trees, ambiguity, precedence', 'tools': []},
+  {'id': 'unit4', 'kind': 'unit', 'href': url_for('unit4_page'), 'label': 'Unit 4 — PDA & Turing Machines', 'mode': 'PDA / Turing machine',
+   'topics': 'PDA, DPDA, Turing machine, halting problem',
+   'tools': [['u4-tab-pda', 'PDA: Balanced Parentheses'], ['u4-tab-dpda', 'DPDA: aⁿbⁿ'], ['u4-tab-tm', 'TM: Unary Addition'], ['u4-tab-halt', 'Halting Problem']]},
+  {'id': 'unit5', 'kind': 'unit', 'href': url_for('unit5_page'), 'label': 'Unit 5 — CFL Properties', 'mode': 'CNF / GNF',
+   'topics': 'Chomsky and Greibach normal forms, CFL pumping lemma',
+   'tools': [['u5-tab-cnf', 'CFG → CNF'], ['u5-tab-gnf', 'CFG → GNF'], ['u5-tab-pump', 'CFL Pumping Lemma (aⁿbⁿcⁿ)']]}
+] %}
+{% set DOCS_HREF = url_for('index') ~ '#documentation' %}
+{% set current = (NAV | selectattr('id', 'equalto', active_page) | list | first) %}
+
+{% macro tree_row(item, active_page, p, with_tools) %}
+  {% set is_active = (item.id == active_page) %}
+  <li class="tree-node" data-page="{{ item.id }}">
+    <div class="tree-row{% if is_active %} is-active{% endif %}">
+      {% if with_tools and item.tools %}
+      <button class="twisty" type="button" aria-expanded="{{ 'true' if is_active else 'false' }}" aria-controls="{{ p }}-tools-{{ item.id }}" aria-label="Toggle {{ item.label }}">
+        <svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      {% else %}
+      <span class="twisty-pad" aria-hidden="true"></span>
+      {% endif %}
+      <a class="tree-link" href="{{ item.href }}" {% if is_active %}aria-current="page"{% endif %}>
+        <svg class="ic ic-file" aria-hidden="true"><use href="#{{ 'i-home' if item.id == 'index' else ('i-check-circle' if item.id == 'validator' else 'i-file') }}"/></svg>
+        <span class="tree-label">{{ item.label }}</span>
+      </a>
+    </div>
+    {% if with_tools and item.tools %}
+    <ul class="tree-children" id="{{ p }}-tools-{{ item.id }}" {% if not is_active %}hidden{% endif %}>
+      {% for tab_id, tab_label in item.tools %}
+      <li>
+        <div class="tree-row tool-row">
+          <a class="tree-link tool-link" href="{{ item.href }}#{{ tab_id }}" data-tab="{{ tab_id }}" data-page="{{ item.id }}">
+            <svg class="ic ic-tool" aria-hidden="true"><use href="#i-dot"/></svg>
+            <span class="tree-label">{{ tab_label }}</span>
+          </a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </li>
+{% endmacro %}
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,97 +64,186 @@
     (function () {
       try {
         var saved = localStorage.getItem('flat-lab-theme');
-        if (saved === 'light' || saved === 'dark') {
-          document.documentElement.setAttribute('data-theme', saved);
-        }
-      } catch (e) {}
+        document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
     })();
   </script>
 </head>
-<body>
-  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+<body data-page="{{ active_page }}">
+  <a href="#main-content" class="skip-link">Skip to editor</a>
 
-  <div class="app-shell">
-    <aside class="workbench-rail">
-      <div class="rail-brand">
-        <a href="{{ url_for('index') }}" class="brand-link">
-          <span class="brand-mark" aria-hidden="true">δ</span>
-          <span>
-            <span class="brand-title">FLAT Syntax Lab</span>
-            <span class="brand-sub">B.Tech II • Automata &amp; Parsing</span>
-          </span>
-        </a>
-        <button
-          id="nav-toggle-btn"
-          class="nav-menu-btn"
-          type="button"
-          aria-expanded="false"
-          aria-controls="primary-nav"
-        >
-          Menu
-        </button>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-files" viewBox="0 0 24 24"><path d="M8 7V4.5A1.5 1.5 0 0 1 9.5 3H15l4 4v8.5a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M5.5 7H12l4 4v9.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 20.5v-12A1.5 1.5 0 0 1 5.5 7z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+      <symbol id="i-units" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.8 10.9l8.4-4.3M7.8 13.1l8.4 4.3"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 3H14l4.5 4.5v12A1.5 1.5 0 0 1 17 21H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3z"/><path d="M14 3v4.5h4.5"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></symbol>
+      <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.2"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4.5V9h4.5"/></symbol>
+      <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 14.5h17"/></symbol>
+      <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9.5 4.5v15"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="ide" id="ide" data-sidebar="open" data-panel="open">
+
+    <!-- Activity bar -->
+    <nav class="activitybar" aria-label="Activity bar">
+      <div class="ab-group">
+        <button class="ab-item" type="button" data-view="explorer" title="Explorer (Ctrl+B)" aria-label="Explorer" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-files"/></svg></button>
+        <button class="ab-item" type="button" data-view="search" title="Search (Ctrl+Shift+F)" aria-label="Search" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+        <button class="ab-item" type="button" data-view="units" title="FLAT Units" aria-label="FLAT Units" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-units"/></svg></button>
+        <a class="ab-item{% if active_page == 'validator' %} is-current{% endif %}" href="{{ url_for('validator_page') }}" title="Syntax Validator" aria-label="Syntax Validator" {% if active_page == 'validator' %}aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg></a>
+        <a class="ab-item" id="ab-docs" href="{{ DOCS_HREF }}" title="Documentation" aria-label="Documentation"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></a>
       </div>
+      <div class="ab-group">
+        <button class="ab-item" type="button" data-view="settings" title="Settings" aria-label="Settings" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+      </div>
+    </nav>
 
-      <nav id="primary-nav" class="primary-nav" aria-label="Primary">
-        <ul class="nav-list">
-          <li>
-            <a href="{{ url_for('index') }}" class="nav-link" {% if active_page == 'index' %}aria-current="page"{% endif %}>
-              <span class="nav-code">LAB</span>
-              <span>Overview &amp; Syllabus</span>
-            </a>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Side bar">
+      <section class="sb-view" data-view-panel="explorer" aria-labelledby="sbv-explorer">
+        <h2 class="sb-title" id="sbv-explorer">Explorer</h2>
+        <div class="sb-section">
+          <button class="sb-section-head" type="button" aria-expanded="true" aria-controls="sec-root">
+            <svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg><span>FLAT Syntax Lab</span>
+          </button>
+          <ul class="tree" id="sec-root" role="list">
+            {% for item in NAV %}{{ tree_row(item, active_page, 'ex', true) }}{% endfor %}
+            <li class="tree-node" data-page="docs">
+              <div class="tree-row">
+                <span class="twisty-pad" aria-hidden="true"></span>
+                <a class="tree-link" id="tree-docs" href="{{ DOCS_HREF }}"><svg class="ic ic-file" aria-hidden="true"><use href="#i-book"/></svg><span class="tree-label">Documentation</span></a>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="sb-view" data-view-panel="search" aria-labelledby="sbv-search" hidden>
+        <h2 class="sb-title" id="sbv-search">Search</h2>
+        <div class="sb-pad">
+          <label class="visually-hidden" for="nav-search-input">Search units and tools</label>
+          <input id="nav-search-input" type="text" placeholder="Search units and tools" autocomplete="off" spellcheck="false">
+          <p class="field-hint" id="nav-search-hint">Matches page, unit and tool names.</p>
+        </div>
+        <ul class="search-results" id="nav-search-results" aria-live="polite"></ul>
+      </section>
+
+      <section class="sb-view" data-view-panel="units" aria-labelledby="sbv-units" hidden>
+        <h2 class="sb-title" id="sbv-units">FLAT Units</h2>
+        <ul class="unit-list">
+          {% for item in NAV if item.kind == 'unit' %}
+          <li class="unit-item{% if item.id == active_page %} is-active{% endif %}">
+            <a class="unit-name" href="{{ item.href }}" {% if item.id == active_page %}aria-current="page"{% endif %}>{{ item.label }}</a>
+            <span class="unit-topics">{{ item.topics }}</span>
+            {% if item.tools %}
+            <ul class="unit-tools">
+              {% for tab_id, tab_label in item.tools %}<li><a class="tool-link" href="{{ item.href }}#{{ tab_id }}" data-tab="{{ tab_id }}" data-page="{{ item.id }}">{{ tab_label }}</a></li>{% endfor %}
+            </ul>
+            {% endif %}
           </li>
-          <li>
-            <a href="{{ url_for('validator_page') }}" class="nav-link" {% if active_page == 'validator' %}aria-current="page"{% endif %}>
-              <span class="nav-code">SYN</span>
-              <span>Syntax Validator</span>
-            </a>
-          </li>
-          <li class="nav-group-label" role="presentation">Syllabus Units</li>
-          <li>
-            <a href="{{ url_for('unit1_page') }}" class="nav-link" {% if active_page == 'unit1' %}aria-current="page"{% endif %}>
-              <span class="nav-code">U-I</span>
-              <span>Finite Automata</span>
-            </a>
-          </li>
-          <li>
-            <a href="{{ url_for('unit2_page') }}" class="nav-link" {% if active_page == 'unit2' %}aria-current="page"{% endif %}>
-              <span class="nav-code">U-II</span>
-              <span>Regular Expressions</span>
-            </a>
-          </li>
-          <li>
-            <a href="{{ url_for('unit3_page') }}" class="nav-link" {% if active_page == 'unit3' %}aria-current="page"{% endif %}>
-              <span class="nav-code">U-III</span>
-              <span>Context-Free Grammar</span>
-            </a>
-          </li>
-          <li>
-            <a href="{{ url_for('unit4_page') }}" class="nav-link" {% if active_page == 'unit4' %}aria-current="page"{% endif %}>
-              <span class="nav-code">U-IV</span>
-              <span>PDA &amp; Turing Machine</span>
-            </a>
-          </li>
-          <li>
-            <a href="{{ url_for('unit5_page') }}" class="nav-link" {% if active_page == 'unit5' %}aria-current="page"{% endif %}>
-              <span class="nav-code">U-V</span>
-              <span>Properties of CFLs</span>
-            </a>
-          </li>
+          {% endfor %}
         </ul>
+      </section>
+
+      <section class="sb-view" data-view-panel="settings" aria-labelledby="sbv-settings" hidden>
+        <h2 class="sb-title" id="sbv-settings">Settings</h2>
+        <div class="sb-pad settings">
+          <fieldset>
+            <legend>Color theme</legend>
+            <label class="opt"><input type="radio" name="theme" value="dark"> Dark</label>
+            <label class="opt"><input type="radio" name="theme" value="light"> Light</label>
+          </fieldset>
+          <label class="opt"><input type="checkbox" id="set-auto-problems"> Show Problems when an error is reported</label>
+          <button type="button" class="btn" id="set-reset-layout"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg> Reset layout</button>
+          <dl class="shortcuts">
+            <dt>Toggle side bar</dt><dd><kbd>Ctrl</kbd> <kbd>B</kbd></dd>
+            <dt>Toggle panel</dt><dd><kbd>Ctrl</kbd> <kbd>J</kbd></dd>
+            <dt>Search</dt><dd><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd></dd>
+            <dt>Validate (editor)</dt><dd><kbd>Ctrl</kbd> <kbd>Enter</kbd></dd>
+          </dl>
+        </div>
+      </section>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- Editor group -->
+    <div class="editor-group">
+      <div class="tabs-bar" id="editor-tabs" role="navigation" aria-label="Open editors"></div>
+      <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{{ url_for('index') }}">FLAT Syntax Lab</a>
+        {% if current and current.id != 'index' %}<svg class="ic sep" aria-hidden="true"><use href="#i-chevron"/></svg><span class="crumb-page">{{ current.label }}</span>{% endif %}
+        <span id="crumb-tool"></span>
       </nav>
 
-      <div class="rail-footer">
-        <span id="engine-health-badge">Engine: checking…</span>
-        <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
-      </div>
-    </aside>
+      <main id="main-content" class="editor-scroll" tabindex="-1">
+        <div class="doc">
+          {% block content %}{% endblock %}
+        </div>
+      </main>
 
-    <main id="main-content" class="workspace-main" tabindex="-1">
-      {% block content %}{% endblock %}
-    </main>
+      <!-- Bottom panel -->
+      <section class="panel" id="panel" aria-label="Panel">
+        <div class="panel-resize" id="panel-resize" role="separator" aria-orientation="horizontal" aria-label="Resize panel" tabindex="0"></div>
+        <div class="panel-head">
+          <div class="panel-tabs" role="tablist" aria-label="Panel views">
+            <button type="button" role="tab" id="ptab-problems" class="ptab" aria-selected="false" aria-controls="pview-problems">Problems <span class="count" id="problems-count" hidden>0</span></button>
+            <button type="button" role="tab" id="ptab-output" class="ptab" aria-selected="false" aria-controls="pview-output">Output</button>
+            <button type="button" role="tab" id="ptab-results" class="ptab" aria-selected="true" aria-controls="pview-results">Results</button>
+            <button type="button" role="tab" id="ptab-terminal" class="ptab" aria-selected="false" aria-controls="pview-terminal">Terminal</button>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="icon-btn" id="panel-clear" title="Clear this view" aria-label="Clear this view"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+            <button type="button" class="icon-btn" id="panel-close" title="Hide panel (Ctrl+J)" aria-label="Hide panel"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div role="tabpanel" id="pview-problems" aria-labelledby="ptab-problems" class="pview" hidden></div>
+          <div role="tabpanel" id="pview-output" aria-labelledby="ptab-output" class="pview" hidden></div>
+          <div role="tabpanel" id="pview-results" aria-labelledby="ptab-results" class="pview"></div>
+          <div role="tabpanel" id="pview-terminal" aria-labelledby="ptab-terminal" class="pview" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Status bar -->
+    <footer class="statusbar" role="contentinfo">
+      <div class="sb-left">
+        <button type="button" class="sb-item" id="sb-toggle-sidebar" title="Toggle side bar (Ctrl+B)" aria-label="Toggle side bar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+        <a class="sb-item sb-brand" href="{{ url_for('index') }}">FLAT Syntax Lab</a>
+        <span class="sb-item" id="sb-health" data-state="pending" title="Checked via GET /api/health"><span class="dot" aria-hidden="true"></span><span id="sb-health-text">Backend: checking…</span></span>
+        <button type="button" class="sb-item" id="sb-problems" title="Show Problems"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span id="sb-err-count">0</span><svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg><span id="sb-warn-count">0</span></button>
+      </div>
+      <div class="sb-right">
+        <span class="sb-item" id="sb-state" role="status">Ready</span>
+        <span class="sb-item" id="sb-cursor" hidden></span>
+        <span class="sb-item" id="sb-tool"></span>
+        <span class="sb-item" id="sb-mode">{{ current.mode if current else '' }}</span>
+        <button type="button" class="sb-item" id="sb-toggle-panel" title="Toggle panel (Ctrl+J)" aria-label="Toggle panel"><svg class="ic" aria-hidden="true"><use href="#i-panel"/></svg></button>
+      </div>
+    </footer>
   </div>
 
+  <script type="application/json" id="flat-nav">{{ NAV | tojson }}</script>
   <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/workspace.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

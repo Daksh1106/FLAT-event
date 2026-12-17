@@ -11,15 +11,15 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderActiveGrammar() {
     if (modeSel.value === "ambiguous") {
       rulesEl.innerHTML = `
-        <li>E → E + E | E - E | E * E | E / E</li>
-        <li>E → ( E ) | id | num</li>
+        <li>${hlRule("E → E + E | E - E | E * E | E / E")}</li>
+        <li>${hlRule("E → ( E ) | id | num")}</li>
         <li class="field-hint">No precedence levels: + and * compete at the same nonterminal E.</li>
       `;
     } else {
       rulesEl.innerHTML = `
-        <li>E → E + T | E - T | T</li>
-        <li>T → T * F | T / F | F</li>
-        <li>F → ( E ) | id | num</li>
+        <li>${hlRule("E → E + T | E - T | T")}</li>
+        <li>${hlRule("T → T * F | T / F | F")}</li>
+        <li>${hlRule("F → ( E ) | id | num")}</li>
         <li class="field-hint">Precedence: F (parens/atoms) &gt; T (*, /) &gt; E (+, -).</li>
       `;
     }
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .map(
               (t) => `
             <div>
-              <h3 class="field-label" style="margin:0 0 0.35rem;">Parse Tree #${t.index}: <span class="mono-pill">${escHtml(t.grouping)}</span></h3>
+              <h3 class="col-title" style="margin-bottom:6px;">Tree #${t.index} <span class="mono-pill">${escHtml(t.grouping)}</span></h3>
               <div class="diagram-canvas">${t.svg || ""}</div>
             </div>`
             )
@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
         groupingPill.textContent = `Grouping: ${data.grouping}`;
         treesBox.innerHTML = `<div class="diagram-canvas">${data.svg || ""}</div>`;
         derivEl.innerHTML = (data.rules_applied || [])
-          .map((r, i) => `<li>${i + 1}. ${escHtml(r)}</li>`)
+          .map((r, i) => `<li>${i + 1}. ${hlRule(r)}</li>`)
           .join("");
       }
     } catch (err) {

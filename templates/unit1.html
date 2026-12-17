@@ -1,190 +1,156 @@
 {% extends "base.html" %}
-{% block title %}Unit I: Finite Automata | FLAT Syntax Lab{% endblock %}
+{% block title %}Unit 1: Finite Automata | FLAT Syntax Lab{% endblock %}
 
 {% block content %}
-<header class="page-header">
-  <div>
-    <p class="page-kicker">Unit I • Finite Automata</p>
-    <h1 class="page-title">DFA, NFA, ε-NFA &amp; Subset Construction</h1>
-    <p class="page-subtitle">
-      Interactive simulation of deterministic, nondeterministic, and epsilon-transition finite automata,
-      including live ε-NFA to DFA conversion.
-    </p>
-  </div>
+<header class="page-head">
+  <h1 class="page-title">Unit 1 — Finite Automata</h1>
+  <p class="page-subtitle">
+    Simulate a DFA, an NFA and an ε-NFA step by step, then convert an ε-NFA into an equivalent DFA with subset construction.
+  </p>
 </header>
 
-<section class="theory-strip" aria-label="Unit I Theory and Application">
-  <div class="theory-cell">
-    <h2>Theoretical Foundation</h2>
-    <p>
-      A finite automaton <span class="mono-pill">M = (Q, Σ, δ, q₀, F)</span> recognizes regular languages using finitely many
-      states. While NFA and ε-NFA allow multiple active branches and spontaneous ε-moves, every ε-NFA can be
-      converted into an equivalent DFA via subset construction.
-    </p>
+<details class="notes">
+  <summary>Theory and real-world application</summary>
+  <div class="notes-body">
+    <div>
+      <h2>Theoretical foundation</h2>
+      <p>
+        A finite automaton <code class="mono-pill">M = (Q, Σ, δ, q₀, F)</code> recognizes regular languages using finitely many states.
+        NFAs and ε-NFAs allow several active branches and spontaneous ε-moves, but every ε-NFA can be converted into an equivalent
+        DFA by subset construction.
+      </p>
+    </div>
+    <div>
+      <h2>Real-world application</h2>
+      <p>
+        Lexical analyzers (Lex/Flex-style scanners) compile token specifications such as identifiers, numeric constants and
+        keywords into DFAs that scan input in linear time.
+      </p>
+    </div>
   </div>
-  <div class="theory-cell">
-    <h2>Real-World Application</h2>
-    <p>
-      Compiler lexical analyzers (scanners such as Lex/Flex) compile token specifications—like C++ identifiers,
-      numeric constants, and keywords—into deterministic finite automata for linear-time O(n) character scanning.
-    </p>
-  </div>
-</section>
+</details>
 
-<section class="pane" id="unit1-tabs" aria-labelledby="unit1-sim-title">
-  <div class="pane-header">
-    <h2 id="unit1-sim-title" class="pane-title">Automata Simulator</h2>
-    <span class="mono-pill">Unit I Interactive Workbench</span>
-  </div>
-
-  <div class="tablist" role="tablist" aria-label="Unit I Automata Modes">
-    <button type="button" role="tab" id="u1-tab-dfa" class="tab-btn" aria-selected="true">1. DFA: Identifier</button>
-    <button type="button" role="tab" id="u1-tab-nfa" class="tab-btn" aria-selected="false">2. NFA: Ends in "ab"</button>
-    <button type="button" role="tab" id="u1-tab-enfa" class="tab-btn" aria-selected="false">3. ε-NFA Transitions</button>
-    <button type="button" role="tab" id="u1-tab-conv" class="tab-btn" aria-selected="false">4. ε-NFA → DFA Conversion</button>
+<section class="pane" id="unit1-tabs" data-deeplink aria-label="Finite automata tools">
+  <div class="tablist" role="tablist" aria-label="Unit 1 tools">
+    <button type="button" role="tab" id="u1-tab-dfa" class="tab-btn" aria-selected="true">DFA: Identifier</button>
+    <button type="button" role="tab" id="u1-tab-nfa" class="tab-btn" aria-selected="false">NFA: Ends in "ab"</button>
+    <button type="button" role="tab" id="u1-tab-enfa" class="tab-btn" aria-selected="false">ε-NFA Transitions</button>
+    <button type="button" role="tab" id="u1-tab-conv" class="tab-btn" aria-selected="false">ε-NFA → DFA Conversion</button>
   </div>
 
-  <!-- Tab 1: DFA Identifier -->
+  <!-- DFA: Identifier -->
   <div role="tabpanel" aria-labelledby="u1-tab-dfa">
-    <div class="tabpanel-inner">
-      <div class="workbench-split">
-        <div class="pane-body" style="padding:0;">
-          <div class="field-group">
-            <label for="dfa-input" class="field-label">Input string (Identifier candidate)</label>
-            <div class="field-row">
-              <input id="dfa-input" type="text" value="count_1" style="flex:1 1 180px;">
-              <button id="dfa-run-btn" type="button" class="btn btn-primary">Simulate</button>
-              <button id="dfa-step-btn" type="button" class="btn">Next Step</button>
-              <button id="dfa-reset-btn" type="button" class="btn">Reset</button>
-            </div>
-          </div>
-          <div class="preset-bar">
-            <span class="field-hint">Presets:</span>
-            <button type="button" class="btn btn-sm u1-preset" data-target="dfa" data-val="count_1">count_1</button>
-            <button type="button" class="btn btn-sm u1-preset" data-target="dfa" data-val="_temp">_temp</button>
-            <button type="button" class="btn btn-sm u1-preset" data-target="dfa" data-val="9lives">9lives</button>
-            <button type="button" class="btn btn-sm u1-preset" data-target="dfa" data-val="x$y">x$y</button>
-          </div>
-          <div id="dfa-status"></div>
-          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="dfa-trace-cap">
-            <table class="data-table">
-              <caption id="dfa-trace-cap">Character-by-Character Transition Trace</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Step</th>
-                  <th scope="col">Input</th>
-                  <th scope="col">Class</th>
-                  <th scope="col">From</th>
-                  <th scope="col">To</th>
-                </tr>
-              </thead>
-              <tbody id="dfa-trace-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="pane-body" style="padding:0;">
-          <div id="dfa-svg" class="diagram-canvas"></div>
-          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="dfa-table-cap">
-            <table class="data-table">
-              <caption id="dfa-table-cap">DFA Transition Function δ (States: q0, q1*, q_dead)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">State</th>
-                  <th scope="col">[a-zA-Z_]</th>
-                  <th scope="col">[0-9]</th>
-                  <th scope="col">other</th>
-                </tr>
-              </thead>
-              <tbody id="dfa-table-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tab 2: NFA -->
-  <div role="tabpanel" aria-labelledby="u1-tab-nfa" hidden>
-    <div class="tabpanel-inner">
-      <div class="workbench-split">
-        <div class="pane-body" style="padding:0;">
-          <div class="field-group">
-            <label for="nfa-input" class="field-label">Input string over {a, b} (Accepts strings ending in "ab")</label>
-            <div class="field-row">
-              <input id="nfa-input" type="text" value="aaab" style="flex:1 1 180px;">
-              <button id="nfa-run-btn" type="button" class="btn btn-primary">Simulate NFA</button>
-            </div>
-          </div>
-          <div class="preset-bar">
-            <span class="field-hint">Presets:</span>
-            <button type="button" class="btn btn-sm u1-preset" data-target="nfa" data-val="aaab">aaab</button>
-            <button type="button" class="btn btn-sm u1-preset" data-target="nfa" data-val="ab">ab</button>
-            <button type="button" class="btn btn-sm u1-preset" data-target="nfa" data-val="aba">aba</button>
-            <button type="button" class="btn btn-sm u1-preset" data-target="nfa" data-val="bb">bb</button>
-          </div>
-          <div id="nfa-status"></div>
-          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="nfa-trace-cap">
-            <table class="data-table">
-              <caption id="nfa-trace-cap">NFA Active State-Set Progression</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Step</th>
-                  <th scope="col">Symbol</th>
-                  <th scope="col">Active States</th>
-                  <th scope="col">Transition Detail</th>
-                </tr>
-              </thead>
-              <tbody id="nfa-trace-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-        <div id="nfa-svg" class="diagram-canvas"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tab 3: ε-NFA -->
-  <div role="tabpanel" aria-labelledby="u1-tab-enfa" hidden>
-    <div class="tabpanel-inner">
-      <div class="workbench-split">
-        <div class="pane-body" style="padding:0;">
+    <div class="workbench-split flush">
+      <div class="col">
+        <div class="field-group">
+          <label for="dfa-input" class="field-label">Input string (identifier candidate)</label>
           <div class="field-row">
-            <div class="field-group" style="flex:1 1 180px;">
-              <label for="enfa-preset" class="field-label">Automaton Example</label>
-              <select id="enfa-preset">
-                <option value="a_star_b_plus">a* b+ over {a, b} (q0 —ε→ q1)</option>
-                <option value="signed_digits">Optional Sign + Digits {+, d} (q0 —ε→ q1)</option>
-              </select>
-            </div>
-            <div class="field-group" style="flex:1 1 160px;">
-              <label for="enfa-input" class="field-label">Input string</label>
-              <input id="enfa-input" type="text" value="aab">
-            </div>
-            <button id="enfa-run-btn" type="button" class="btn btn-primary">Simulate ε-NFA</button>
-          </div>
-          <div id="enfa-status"></div>
-          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="enfa-trace-cap">
-            <table class="data-table">
-              <caption id="enfa-trace-cap">ε-Closure &amp; Move Step Trace</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Step</th>
-                  <th scope="col">Input</th>
-                  <th scope="col">State Set</th>
-                  <th scope="col">ε-Closure Detail</th>
-                </tr>
-              </thead>
-              <tbody id="enfa-trace-tbody"></tbody>
-            </table>
+            <input id="dfa-input" type="text" value="count_1" style="flex:1 1 180px;" spellcheck="false" autocomplete="off">
+            <button id="dfa-run-btn" type="button" class="btn btn-primary">Simulate</button>
+            <button id="dfa-step-btn" type="button" class="btn">Next step</button>
+            <button id="dfa-reset-btn" type="button" class="btn">Reset</button>
           </div>
         </div>
-        <div id="enfa-svg" class="diagram-canvas"></div>
+        <div class="preset-bar" role="group" aria-label="Example inputs">
+          <span class="field-hint">Examples</span>
+          <button type="button" class="btn btn-sm u1-preset" data-target="dfa" data-val="count_1">count_1</button>
+          <button type="button" class="btn btn-sm u1-preset" data-target="dfa" data-val="_temp">_temp</button>
+          <button type="button" class="btn btn-sm u1-preset" data-target="dfa" data-val="9lives">9lives</button>
+          <button type="button" class="btn btn-sm u1-preset" data-target="dfa" data-val="x$y">x$y</button>
+        </div>
+        <div id="dfa-status"></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="dfa-trace-cap">
+          <table class="data-table">
+            <caption id="dfa-trace-cap">Character-by-character transition trace</caption>
+            <thead>
+              <tr><th scope="col">Step</th><th scope="col">Input</th><th scope="col">Class</th><th scope="col">From</th><th scope="col">To</th></tr>
+            </thead>
+            <tbody id="dfa-trace-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col">
+        <div id="dfa-svg" class="diagram-canvas"></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="dfa-table-cap">
+          <table class="data-table">
+            <caption id="dfa-table-cap">DFA transition function δ (states q0, q1*, q_dead)</caption>
+            <thead>
+              <tr><th scope="col">State</th><th scope="col">[a-zA-Z_]</th><th scope="col">[0-9]</th><th scope="col">other</th></tr>
+            </thead>
+            <tbody id="dfa-table-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Tab 4: ε-NFA to DFA Conversion -->
+  <!-- NFA -->
+  <div role="tabpanel" aria-labelledby="u1-tab-nfa" hidden>
+    <div class="workbench-split flush">
+      <div class="col">
+        <div class="field-group">
+          <label for="nfa-input" class="field-label">Input over {a, b} (accepts strings ending in "ab")</label>
+          <div class="field-row">
+            <input id="nfa-input" type="text" value="aaab" style="flex:1 1 180px;" spellcheck="false" autocomplete="off">
+            <button id="nfa-run-btn" type="button" class="btn btn-primary">Simulate NFA</button>
+          </div>
+        </div>
+        <div class="preset-bar" role="group" aria-label="Example inputs">
+          <span class="field-hint">Examples</span>
+          <button type="button" class="btn btn-sm u1-preset" data-target="nfa" data-val="aaab">aaab</button>
+          <button type="button" class="btn btn-sm u1-preset" data-target="nfa" data-val="ab">ab</button>
+          <button type="button" class="btn btn-sm u1-preset" data-target="nfa" data-val="aba">aba</button>
+          <button type="button" class="btn btn-sm u1-preset" data-target="nfa" data-val="bb">bb</button>
+        </div>
+        <div id="nfa-status"></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="nfa-trace-cap">
+          <table class="data-table">
+            <caption id="nfa-trace-cap">NFA active state-set progression</caption>
+            <thead>
+              <tr><th scope="col">Step</th><th scope="col">Symbol</th><th scope="col">Active states</th><th scope="col">Transition detail</th></tr>
+            </thead>
+            <tbody id="nfa-trace-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col"><div id="nfa-svg" class="diagram-canvas"></div></div>
+    </div>
+  </div>
+
+  <!-- ε-NFA -->
+  <div role="tabpanel" aria-labelledby="u1-tab-enfa" hidden>
+    <div class="workbench-split flush">
+      <div class="col">
+        <div class="field-row">
+          <div class="field-group" style="flex:1 1 200px;">
+            <label for="enfa-preset" class="field-label">Automaton</label>
+            <select id="enfa-preset">
+              <option value="a_star_b_plus">a* b+ over {a, b} (q0 —ε→ q1)</option>
+              <option value="signed_digits">Optional sign + digits {+, d} (q0 —ε→ q1)</option>
+            </select>
+          </div>
+          <div class="field-group" style="flex:1 1 140px;">
+            <label for="enfa-input" class="field-label">Input string</label>
+            <input id="enfa-input" type="text" value="aab" spellcheck="false" autocomplete="off">
+          </div>
+          <button id="enfa-run-btn" type="button" class="btn btn-primary">Simulate ε-NFA</button>
+        </div>
+        <div id="enfa-status"></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="enfa-trace-cap">
+          <table class="data-table">
+            <caption id="enfa-trace-cap">ε-closure and move step trace</caption>
+            <thead>
+              <tr><th scope="col">Step</th><th scope="col">Input</th><th scope="col">State set</th><th scope="col">ε-closure detail</th></tr>
+            </thead>
+            <tbody id="enfa-trace-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col"><div id="enfa-svg" class="diagram-canvas"></div></div>
+    </div>
+  </div>
+
+  <!-- ε-NFA → DFA -->
   <div role="tabpanel" aria-labelledby="u1-tab-conv" hidden>
     <div class="tabpanel-inner">
       <div class="field-row">
@@ -192,29 +158,29 @@
           <label for="conv-preset" class="field-label">Source ε-NFA</label>
           <select id="conv-preset">
             <option value="a_star_b_plus">a* b+ over {a, b}</option>
-            <option value="signed_digits">Optional Sign + Digits {+, d}</option>
+            <option value="signed_digits">Optional sign + digits {+, d}</option>
           </select>
         </div>
         <div class="field-group" style="flex:1 1 180px;">
           <label for="conv-input" class="field-label">Verify equivalence on input</label>
-          <input id="conv-input" type="text" value="aab">
+          <input id="conv-input" type="text" value="aab" spellcheck="false" autocomplete="off">
         </div>
         <button id="conv-run-btn" type="button" class="btn btn-primary">Convert ε-NFA → DFA</button>
       </div>
       <div id="conv-status"></div>
       <div class="dual-grid">
-        <div>
-          <h3 class="field-label" style="margin:0 0 0.4rem;">Original ε-NFA</h3>
+        <div class="field-group">
+          <h2 class="col-title">Original ε-NFA</h2>
           <div id="conv-enfa-svg" class="diagram-canvas"></div>
         </div>
-        <div>
-          <h3 class="field-label" style="margin:0 0 0.4rem;">Equivalent Subset-Constructed DFA</h3>
+        <div class="field-group">
+          <h2 class="col-title">Subset-constructed DFA</h2>
           <div id="conv-dfa-svg" class="diagram-canvas"></div>
         </div>
       </div>
       <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="conv-table-cap">
         <table class="data-table">
-          <caption id="conv-table-cap">Subset Construction Table (ε-Closures &amp; DFA Transitions)</caption>
+          <caption id="conv-table-cap">Subset construction table (ε-closures and DFA transitions)</caption>
           <thead id="conv-thead"></thead>
           <tbody id="conv-tbody"></tbody>
         </table>

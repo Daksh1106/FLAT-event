@@ -16,18 +16,16 @@ document.addEventListener("DOMContentLoaded", () => {
       data.verified ? `VERIFIED ${label}` : `${label} CHECK FAILED`,
       `${data.verified ? `Every production satisfies ${label} constraints.` : "Result did not pass structural verification."} ${data.limitation_note || ""}`
     );
-    beforeEl.innerHTML = (data.before || []).map((r) => `<li>${escHtml(r)}</li>`).join("");
-    afterEl.innerHTML = (data.after || []).map((r) => `<li>${escHtml(r)}</li>`).join("");
+    beforeEl.innerHTML = (data.before || []).map((r) => `<li>${hlRule(r)}</li>`).join("");
+    afterEl.innerHTML = (data.after || []).map((r) => `<li>${hlRule(r)}</li>`).join("");
     stepsEl.innerHTML = (data.steps || [])
       .map(
         (st) => `
-      <div class="pane" style="background:var(--bg-well);">
-        <div class="pane-header" style="padding:0.45rem 0.75rem;">
-          <span class="pane-title">${escHtml(st.title)}</span>
-        </div>
-        <div class="pane-body" style="padding:0.65rem 0.75rem; gap:0.45rem;">
+      <div class="step-block">
+        <header>${escHtml(st.title)}</header>
+        <div>
           <div class="field-hint">${escHtml(st.detail)}</div>
-          <ul class="rule-list" style="border:0; padding:0;">${(st.rules || []).map((r) => `<li>${escHtml(r)}</li>`).join("")}</ul>
+          <ul class="rule-list">${(st.rules || []).map((r) => `<li>${hlRule(r)}</li>`).join("")}</ul>
         </div>
       </div>`
       )

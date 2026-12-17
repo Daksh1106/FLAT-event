@@ -1,122 +1,157 @@
 {% extends "base.html" %}
-{% block title %}Overview &amp; Syllabus | FLAT Syntax Lab{% endblock %}
+{% block title %}Overview | FLAT Syntax Lab{% endblock %}
 
 {% block content %}
-<header class="page-header">
-  <div>
-    <p class="page-kicker">Formal Language &amp; Automata Theory • B.Tech II</p>
-    <h1 class="page-title">Programming Language Syntax &amp; Validation Workbench</h1>
-    <p class="page-subtitle">
-      An educational laboratory connecting automata theory, regular expressions, context-free grammars,
-      pushdown automata, Turing machines, and normal forms to real lexical and syntactic analysis.
-    </p>
-  </div>
-  <a href="{{ url_for('validator_page') }}" class="btn btn-primary" style="text-decoration:none;">
-    Open Syntax Validator →
-  </a>
+<header class="page-head">
+  <h1 class="page-title">FLAT Syntax Lab</h1>
+  <p class="page-subtitle">
+    Formal Language and Automata Theory applied to programming-language syntax. Each tool sends its input to a C++17
+    engine through Flask and shows the trace, table or diagram that comes back.
+  </p>
 </header>
 
-<section class="pane" aria-labelledby="quick-probe-title">
-  <div class="pane-header">
-    <h2 id="quick-probe-title" class="pane-title">Quick Statement Probe (Live C++ Lexer &amp; Parser)</h2>
-    <span class="mono-pill">C++17 + Flask Subprocess</span>
+<div class="welcome">
+  <div class="stack-list">
+    <section aria-labelledby="start-title">
+      <h2 class="section-title" id="start-title">Start</h2>
+      <ul class="link-list">
+        <li><a href="{{ url_for('validator_page') }}"><span class="ll-name">Syntax Validator</span><span class="ll-meta">/validator</span></a></li>
+        <li><a href="{{ url_for('unit1_page') }}"><span class="ll-name">Unit 1 — Finite Automata</span><span class="ll-meta">/unit1</span></a></li>
+        <li><a href="{{ url_for('unit2_page') }}"><span class="ll-name">Unit 2 — Regular Expressions</span><span class="ll-meta">/unit2</span></a></li>
+        <li><a href="{{ url_for('unit3_page') }}"><span class="ll-name">Unit 3 — Context-Free Grammar</span><span class="ll-meta">/unit3</span></a></li>
+        <li><a href="{{ url_for('unit4_page') }}"><span class="ll-name">Unit 4 — PDA &amp; Turing Machines</span><span class="ll-meta">/unit4</span></a></li>
+        <li><a href="{{ url_for('unit5_page') }}"><span class="ll-name">Unit 5 — CFL Properties</span><span class="ll-meta">/unit5</span></a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="recent-title">
+      <h2 class="section-title" id="recent-title">Recent</h2>
+      <ul class="link-list" id="recent-list"></ul>
+      <p class="empty-state" id="recent-empty" hidden>Nothing opened yet in this browser. Pick a tool above.</p>
+    </section>
   </div>
-  <div class="pane-body">
-    <form id="quick-probe-form" class="field-row">
-      <div class="field-group" style="flex:1 1 320px;">
-        <label for="quick-code-input" class="field-label">C++-style statement</label>
-        <input id="quick-code-input" type="text" value="int sum = a + b;" autocomplete="off">
-      </div>
-      <button type="submit" class="btn btn-primary">Validate</button>
-      <a href="{{ url_for('validator_page') }}" class="btn" style="text-decoration:none;">Full Workbench</a>
-    </form>
-    <div id="quick-probe-result"></div>
+
+  <div class="stack-list">
+    <section aria-labelledby="quick-probe-title">
+      <h2 class="section-title" id="quick-probe-title">Quick statement check</h2>
+      <form id="quick-probe-form" class="field-row">
+        <div class="field-group" style="flex:1 1 260px;">
+          <label for="quick-code-input" class="field-label">One C++-style statement</label>
+          <input id="quick-code-input" type="text" value="int sum = a + b;" autocomplete="off" spellcheck="false">
+        </div>
+        <button type="submit" class="btn btn-primary">Validate</button>
+        <a href="{{ url_for('validator_page') }}" class="btn" style="text-decoration:none;">Open in editor</a>
+      </form>
+      <div id="quick-probe-result" data-result-label="Quick statement check"></div>
+    </section>
+
+    <section aria-labelledby="env-title">
+      <h2 class="section-title" id="env-title">Environment</h2>
+      <dl class="env-list" id="env-list">
+        <dt>Flask API</dt><dd id="env-api">checking…</dd>
+        <dt>C++ engine binary</dt><dd id="env-engine">checking…</dd>
+        <dt>Graphviz (dot)</dt><dd id="env-dot">checking…</dd>
+      </dl>
+      <p class="field-hint">Read from <code class="mono-pill">GET /api/health</code>.</p>
+    </section>
+  </div>
+</div>
+
+<section aria-labelledby="tools-title" class="doc-section">
+  <h2 id="tools-title">Tools</h2>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tools-title" style="max-height:none;">
+    <table class="data-table plain">
+      <caption class="visually-hidden">Syllabus units, real-world applications and the implementation behind each tool</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tool</th>
+          <th scope="col">Syllabus topics</th>
+          <th scope="col">Real-world application</th>
+          <th scope="col">Implementation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a class="cell-link" href="{{ url_for('validator_page') }}">Syntax Validator</a></td>
+          <td>Tokenization, context-free grammar, recursive-descent parsing</td>
+          <td>Compiler front-end lexical and syntax diagnostics</td>
+          <td>Lexer, recursive-descent parser, Graphviz parse tree</td>
+        </tr>
+        <tr>
+          <td><a class="cell-link" href="{{ url_for('unit1_page') }}">Unit 1 — Finite Automata</a></td>
+          <td>DFA, NFA, ε-NFA, subset construction (ε-NFA → DFA)</td>
+          <td>Lexical analyzers recognizing identifiers and keywords</td>
+          <td>Step-by-step DFA/NFA/ε-NFA trace and ε-closure subset builder</td>
+        </tr>
+        <tr>
+          <td><a class="cell-link" href="{{ url_for('unit2_page') }}">Unit 2 — Regular Expressions</a></td>
+          <td>Regular expressions, algebraic laws, DFA minimization, Myhill-Nerode, non-regularity</td>
+          <td>Input pattern validation, token specs, minimal scanners</td>
+          <td>Thompson NFA, table-filling minimization, pumping lemma</td>
+        </tr>
+        <tr>
+          <td><a class="cell-link" href="{{ url_for('unit3_page') }}">Unit 3 — Context-Free Grammar</a></td>
+          <td>Context-free grammars, parse trees, ambiguity and precedence elimination</td>
+          <td>Expression parsing with operator precedence and associativity</td>
+          <td>Dual-tree ambiguous parser and unambiguous E/T/F parser</td>
+        </tr>
+        <tr>
+          <td><a class="cell-link" href="{{ url_for('unit4_page') }}">Unit 4 — PDA &amp; Turing Machines</a></td>
+          <td>PDA, instantaneous descriptions, DPDA, Turing machines, halting problem</td>
+          <td>Nested delimiter matching, call-stack parsing, computability</td>
+          <td>Stack PDA, DPDA (aⁿbⁿ), unary-addition Turing machine tape</td>
+        </tr>
+        <tr>
+          <td><a class="cell-link" href="{{ url_for('unit5_page') }}">Unit 5 — CFL Properties</a></td>
+          <td>Chomsky normal form, Greibach normal form, CFL pumping lemma</td>
+          <td>Grammar normalization for CYK and top-down parsing, language proofs</td>
+          <td>CNF and GNF converters with rewrite steps, aⁿbⁿcⁿ pumping explorer</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
-<section class="pane" aria-labelledby="syllabus-matrix-title">
-  <div class="pane-header">
-    <h2 id="syllabus-matrix-title" class="pane-title">Syllabus Coverage &amp; Module Matrix</h2>
-    <span class="mono-pill">5 Units + Central Validator</span>
-  </div>
-  <div class="pane-body">
-    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="syllabus-matrix-title">
-      <table class="data-table">
-        <caption class="visually-hidden">Mapping of FLAT syllabus units to real-world compiler applications and implemented simulations</caption>
-        <thead>
-          <tr>
-            <th scope="col">Module</th>
-            <th scope="col">Syllabus Topics</th>
-            <th scope="col">Real-World Application</th>
-            <th scope="col">Implemented C++ Engine</th>
-            <th scope="col">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="mono"><strong>Central</strong></td>
-            <td>Tokenization, Context-Free Grammar, Recursive-Descent Parsing</td>
-            <td>Compiler front-end lexical &amp; syntax error diagnostics</td>
-            <td>Lexer + Recursive-Descent AST + Graphviz Parse Tree</td>
-            <td><a class="syllabus-table-link" href="{{ url_for('validator_page') }}">Launch →</a></td>
-          </tr>
-          <tr>
-            <td class="mono"><strong>Unit I</strong></td>
-            <td>DFA, NFA, ε-NFA, Subset Construction (ε-NFA → DFA)</td>
-            <td>Lexical analyzers recognizing identifiers &amp; keywords</td>
-            <td>Step-by-step DFA/NFA/ε-NFA trace + ε-closure subset builder</td>
-            <td><a class="syllabus-table-link" href="{{ url_for('unit1_page') }}">Launch →</a></td>
-          </tr>
-          <tr>
-            <td class="mono"><strong>Unit II</strong></td>
-            <td>Regular Expressions, Algebraic Laws, DFA Minimization, Myhill-Nerode, Non-Regularity</td>
-            <td>Input pattern validation, token specs, minimal scanners</td>
-            <td>Thompson NFA + Table-Filling Minimization + Pumping Lemma</td>
-            <td><a class="syllabus-table-link" href="{{ url_for('unit2_page') }}">Launch →</a></td>
-          </tr>
-          <tr>
-            <td class="mono"><strong>Unit III</strong></td>
-            <td>Context-Free Grammars, Parse Trees, Ambiguity &amp; Precedence Elimination</td>
-            <td>Expression parsing with operator precedence &amp; associativity</td>
-            <td>Dual-tree Ambiguous Parser + Unambiguous E/T/F Parser</td>
-            <td><a class="syllabus-table-link" href="{{ url_for('unit3_page') }}">Launch →</a></td>
-          </tr>
-          <tr>
-            <td class="mono"><strong>Unit IV</strong></td>
-            <td>PDA, Instantaneous Descriptions, DPDA, Turing Machines, Halting Problem</td>
-            <td>Nested delimiter matching, call-stack parsing, computability</td>
-            <td>Stack PDA + DPDA (aⁿbⁿ) + Unary Addition TM Tape Simulator</td>
-            <td><a class="syllabus-table-link" href="{{ url_for('unit4_page') }}">Launch →</a></td>
-          </tr>
-          <tr>
-            <td class="mono"><strong>Unit V</strong></td>
-            <td>Chomsky Normal Form (CNF), Greibach Normal Form (GNF), CFL Pumping Lemma</td>
-            <td>Grammar normalization for CYK/top-down parsing &amp; language proofs</td>
-            <td>4-step CNF &amp; GNF converters + aⁿbⁿcⁿ Pumping Explorer</td>
-            <td><a class="syllabus-table-link" href="{{ url_for('unit5_page') }}">Launch →</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+<section class="doc-section" id="documentation" aria-labelledby="docs-title">
+  <h2 id="docs-title">Documentation</h2>
 
-<section class="theory-strip" aria-label="System Architecture Summary">
-  <div class="theory-cell">
-    <h2>Execution Pipeline</h2>
-    <p>
-      Browser requests travel as JSON to Flask (<span class="mono-pill">app.py</span>), which invokes the
-      compiled C++17 binary (<span class="mono-pill">build/flat_engine.exe</span>) over stdin/stdout and
-      renders Graphviz DOT graphs via <span class="mono-pill">dot -Tsvg</span>.
-    </p>
+  <h3 class="section-title">Request flow</h3>
+  <pre class="flow">Browser  ──POST /api/&lt;module&gt; (JSON)──▶  Flask (app.py)
+Flask    ──stdin JSON──▶  build/flat_engine  (C++17, engine.py)
+Engine   ──stdout JSON──▶  Flask  ──DOT──▶  dot -Tsvg  (graphviz_helper.py)
+Flask    ──JSON + inline SVG──▶  Browser</pre>
+
+  <h3 class="section-title">API</h3>
+  <div class="table-wrapper" tabindex="0" role="region" aria-label="API endpoints" style="max-height:none;">
+    <table class="data-table plain">
+      <caption class="visually-hidden">Flask API endpoints</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">Engine module</th><th scope="col">Main request fields</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">GET</td><td class="mono">/api/health</td><td class="mono">—</td><td>Reports whether the engine binary and Graphviz are available</td></tr>
+        <tr><td class="mono">POST</td><td class="mono">/api/validator</td><td class="mono">validator</td><td class="mono">code</td></tr>
+        <tr><td class="mono">POST</td><td class="mono">/api/unit1</td><td class="mono">automata</td><td class="mono">action, input, preset</td></tr>
+        <tr><td class="mono">POST</td><td class="mono">/api/unit2</td><td class="mono">regex</td><td class="mono">action, token, regex, test_string, law, input, p, x_len, y_len, i</td></tr>
+        <tr><td class="mono">POST</td><td class="mono">/api/unit3</td><td class="mono">grammar</td><td class="mono">mode, expression</td></tr>
+        <tr><td class="mono">POST</td><td class="mono">/api/unit4</td><td class="mono">pda, turing</td><td class="mono">simulator, mode, input</td></tr>
+        <tr><td class="mono">POST</td><td class="mono">/api/unit5</td><td class="mono">normal_forms</td><td class="mono">action, grammar, p, vxy_start, v_len, x_len, y_len, i</td></tr>
+      </tbody>
+    </table>
   </div>
-  <div class="theory-cell">
-    <h2>Educational Scope Notice</h2>
-    <p>
-      The Syntax Validator checks a focused C++-style subset (declarations, assignments, arithmetic expressions,
-      and semicolons). It is an academic syntax verifier, not a full compiler or execution runtime.
-    </p>
-  </div>
+
+  <h3 class="section-title">Syntax Validator scope</h3>
+  <p>
+    The validator checks a focused C++-style subset: <code class="mono-pill">int</code>, <code class="mono-pill">float</code> and
+    <code class="mono-pill">char</code> declarations, assignments, arithmetic expressions and semicolons. It is an academic syntax
+    checker, not a compiler or runtime.
+  </p>
+  <ul class="rule-list">
+    <li data-hl>Program → Stmt+</li>
+    <li data-hl>Stmt → Type IDENT ('=' Expr)? ';' | IDENT '=' Expr ';'</li>
+    <li data-hl>Type → 'int' | 'float' | 'char'</li>
+    <li data-hl>Expr → Term (('+' | '-') Term)*</li>
+    <li data-hl>Term → Factor (('*' | '/') Factor)*</li>
+    <li data-hl>Factor → IDENT | INT_LIT | FLOAT_LIT | CHAR_LIT | '(' Expr ')'</li>
+  </ul>
 </section>
 {% endblock %}
 
@@ -130,12 +165,12 @@
     async function runQuickProbe() {
       try {
         const res = await postJson("/api/validator", { code: input.value });
-        if (res.valid) {
+        if (!res.ok) {
+          renderStatusBanner(out, false, "ENGINE ERROR", res.error || "Engine failure.");
+        } else if (res.valid) {
           renderStatusBanner(
-            out,
-            true,
-            "VALID SYNTAX",
-            `Recognized ${res.token_count} tokens across ${res.statements.length} statement(s). Open the full Syntax Validator to inspect the parse tree.`
+            out, true, "VALID SYNTAX",
+            `Recognized ${res.token_count} tokens across ${res.statements.length} statement(s). Open the Syntax Validator to inspect the parse tree.`
           );
         } else {
           const msg = res.errors && res.errors.length ? res.errors[0].message : "Syntax error detected.";
@@ -145,12 +180,29 @@
         renderStatusBanner(out, false, "ENGINE ERROR", err.message);
       }
     }
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      runQuickProbe();
-    });
+    form.addEventListener("submit", (e) => { e.preventDefault(); runQuickProbe(); });
     runQuickProbe();
+
+    // Recent: real page history kept by the workspace shell
+    const nav = Workspace.nav();
+    const recent = Workspace.recent().filter((id) => id !== "index" && nav.some((n) => n.id === id));
+    const list = document.getElementById("recent-list");
+    document.getElementById("recent-empty").hidden = recent.length > 0;
+    list.innerHTML = recent.map((id) => {
+      const n = nav.find((x) => x.id === id);
+      return `<li><a href="${n.href}"><span class="ll-name">${escHtml(n.label)}</span><span class="ll-meta">${escHtml(n.href)}</span></a></li>`;
+    }).join("");
+
+    // Environment: real /api/health result
+    const set = (id, ok, yes, no) => {
+      const el = document.getElementById(id);
+      el.textContent = ok ? yes : no;
+    };
+    Workspace.onHealth((h) => {
+      set("env-api", h.reachable, "reachable", "unreachable");
+      set("env-engine", h.reachable && h.cpp_engine_built, "found", h.reachable ? "not built — compile with g++ (see README)" : "unknown");
+      set("env-dot", h.reachable && h.graphviz_available, "found", h.reachable ? "not found — diagrams will not render" : "unknown");
+    });
   });
 </script>
 {% endblock %}

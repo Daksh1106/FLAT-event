@@ -1,152 +1,143 @@
 {% extends "base.html" %}
-{% block title %}Unit V: Properties of CFLs | FLAT Syntax Lab{% endblock %}
+{% block title %}Unit 5: CFL Properties | FLAT Syntax Lab{% endblock %}
 
 {% block content %}
-<header class="page-header">
-  <div>
-    <p class="page-kicker">Unit V • Properties of Context-Free Languages</p>
-    <h1 class="page-title">Chomsky Normal Form, Greibach Normal Form &amp; CFL Pumping Lemma</h1>
-    <p class="page-subtitle">
-      Convert supported CFGs into CNF and GNF with step-by-step rule rewrites, and explore why
-      <span class="mono-pill">L = { aⁿbⁿcⁿ | n ≥ 1 }</span> fails the CFL Pumping Lemma.
-    </p>
-  </div>
+<header class="page-head">
+  <h1 class="page-title">Unit 5 — CFL Properties</h1>
+  <p class="page-subtitle">
+    Convert supported grammars to Chomsky and Greibach normal form with each rewrite step shown, and test splits against the CFL pumping lemma for
+    <code class="mono-pill">L = { aⁿbⁿcⁿ | n ≥ 1 }</code>.
+  </p>
 </header>
 
-<section class="theory-strip" aria-label="Unit V Theory and Application">
-  <div class="theory-cell">
-    <h2>Theoretical Foundation</h2>
-    <p>
-      Chomsky Normal Form restricts rules to <span class="mono-pill">A → BC</span> or <span class="mono-pill">A → a</span> (essential for the O(n³) CYK parser),
-      while Greibach Normal Form requires <span class="mono-pill">A → aα</span> (every step consumes one terminal, bounding derivations).
-    </p>
+<details class="notes">
+  <summary>Theory and real-world application</summary>
+  <div class="notes-body">
+    <div>
+      <h2>Theoretical foundation</h2>
+      <p>
+        Chomsky normal form restricts rules to <code class="mono-pill">A → BC</code> or <code class="mono-pill">A → a</code> (the basis of the O(n³)
+        CYK parser). Greibach normal form requires <code class="mono-pill">A → aα</code>, so every derivation step consumes one terminal.
+      </p>
+    </div>
+    <div>
+      <h2>Purpose and limitations</h2>
+      <p>
+        Normal forms and the pumping lemma are analytical tools for parsing algorithms and for proving that a language is not context-free.
+        Compilers do not run the pumping lemma; they apply normalization selectively for specific parsing engines.
+      </p>
+    </div>
   </div>
-  <div class="theory-cell">
-    <h2>Purpose &amp; Limitations</h2>
-    <p>
-      Normal forms and the CFL Pumping Lemma are analytical tools for parser algorithms and proving
-      non-context-freeness. Practical compilers do not run the pumping lemma at compile time; instead they
-      apply grammar normalization selectively for specific parsing engines.
-    </p>
-  </div>
-</section>
+</details>
 
-<section class="pane" id="unit5-tabs" aria-labelledby="unit5-sim-title">
-  <div class="pane-header">
-    <h2 id="unit5-sim-title" class="pane-title">Normal Forms &amp; CFL Properties Workbench</h2>
-  </div>
-
-  <div class="tablist" role="tablist" aria-label="Unit V Modes">
-    <button type="button" role="tab" id="u5-tab-cnf" class="tab-btn" aria-selected="true">1. CFG → CNF Converter</button>
-    <button type="button" role="tab" id="u5-tab-gnf" class="tab-btn" aria-selected="false">2. CFG → GNF Converter</button>
-    <button type="button" role="tab" id="u5-tab-pump" class="tab-btn" aria-selected="false">3. CFL Pumping Lemma (aⁿbⁿcⁿ)</button>
+<section class="pane" id="unit5-tabs" data-deeplink aria-label="CFL property tools">
+  <div class="tablist" role="tablist" aria-label="Unit 5 tools">
+    <button type="button" role="tab" id="u5-tab-cnf" class="tab-btn" aria-selected="true">CFG → CNF</button>
+    <button type="button" role="tab" id="u5-tab-gnf" class="tab-btn" aria-selected="false">CFG → GNF</button>
+    <button type="button" role="tab" id="u5-tab-pump" class="tab-btn" aria-selected="false">CFL Pumping Lemma (aⁿbⁿcⁿ)</button>
   </div>
 
-  <!-- Tab 1: CNF -->
+  <!-- CNF -->
   <div role="tabpanel" aria-labelledby="u5-tab-cnf">
-    <div class="tabpanel-inner">
-      <div class="workbench-split">
-        <div class="pane-body" style="padding:0;">
-          <div class="field-group">
-            <label for="cnf-input" class="field-label">Input CFG (Uppercase A–Z nonterminals, single-char terminals, 'eps' for ε)</label>
-            <textarea id="cnf-input" class="code-editor" style="min-block-size:120px;">S -> ASA | aB
+    <div class="workbench-split flush">
+      <div class="col">
+        <div class="field-group">
+          <label for="cnf-input" class="field-label">Input CFG (uppercase A–Z nonterminals, single-character terminals, <code class="mono-pill">eps</code> for ε)</label>
+          <textarea id="cnf-input" data-lang="grammar" data-rows="6" spellcheck="false">S -> ASA | aB
 A -> B | S
 B -> b | eps</textarea>
+        </div>
+        <div class="preset-bar" role="group" aria-label="Example grammars">
+          <span class="field-hint">Examples</span>
+          <button type="button" class="btn btn-sm u5-cnf-preset" data-val="S -> ASA | aB&#10;A -> B | S&#10;B -> b | eps">ε + unit rules</button>
+          <button type="button" class="btn btn-sm u5-cnf-preset" data-val="E -> E+T | T&#10;T -> T*F | F&#10;F -> a">Arithmetic E/T/F</button>
+          <button type="button" class="btn btn-sm u5-cnf-preset" data-val="S -> aSb | ab">aⁿbⁿ</button>
+          <button id="cnf-run-btn" type="button" class="btn btn-primary btn-end">Convert to CNF</button>
+        </div>
+        <div id="cnf-status"></div>
+        <div class="dual-grid">
+          <div class="field-group">
+            <h2 class="col-title">Before</h2>
+            <ul id="cnf-before" class="rule-list"></ul>
           </div>
-          <div class="preset-bar">
-            <button type="button" class="btn btn-sm u5-cnf-preset" data-val="S -> ASA | aB&#10;A -> B | S&#10;B -> b | eps">Textbook ε+Unit</button>
-            <button type="button" class="btn btn-sm u5-cnf-preset" data-val="E -> E+T | T&#10;T -> T*F | F&#10;F -> a">Arithmetic E/T/F</button>
-            <button type="button" class="btn btn-sm u5-cnf-preset" data-val="S -> aSb | ab">aⁿbⁿ Grammar</button>
-            <button id="cnf-run-btn" type="button" class="btn btn-primary" style="margin-inline-start:auto;">Convert to CNF</button>
-          </div>
-          <div id="cnf-status"></div>
-          <div class="dual-grid">
-            <div>
-              <h3 class="field-label" style="margin:0 0 0.35rem;">Before (Input CFG)</h3>
-              <ul id="cnf-before" class="rule-list"></ul>
-            </div>
-            <div>
-              <h3 class="field-label" style="margin:0 0 0.35rem;">After (Verified CNF)</h3>
-              <ul id="cnf-after" class="rule-list"></ul>
-            </div>
+          <div class="field-group">
+            <h2 class="col-title">After (verified CNF)</h2>
+            <ul id="cnf-after" class="rule-list"></ul>
           </div>
         </div>
-
-        <div class="pane-body" style="padding:0;">
-          <h3 class="field-label" style="margin:0;">Step-by-Step CNF Transformation</h3>
-          <div id="cnf-steps" style="display:flex; flex-direction:column; gap:0.65rem;"></div>
-        </div>
+      </div>
+      <div class="col">
+        <h2 class="col-title">Transformation steps</h2>
+        <div id="cnf-steps" class="stack-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- Tab 2: GNF -->
+  <!-- GNF -->
   <div role="tabpanel" aria-labelledby="u5-tab-gnf" hidden>
-    <div class="tabpanel-inner">
-      <div class="workbench-split">
-        <div class="pane-body" style="padding:0;">
-          <div class="field-group">
-            <label for="gnf-input" class="field-label">Input CFG (ε-free or nullable expanded; up to 10 nonterminals)</label>
-            <textarea id="gnf-input" class="code-editor" style="min-block-size:120px;">S -> AB | a
+    <div class="workbench-split flush">
+      <div class="col">
+        <div class="field-group">
+          <label for="gnf-input" class="field-label">Input CFG (ε-free or nullable expanded; up to 10 nonterminals)</label>
+          <textarea id="gnf-input" data-lang="grammar" data-rows="6" spellcheck="false">S -> AB | a
 A -> BS | b
 B -> SA | a</textarea>
+        </div>
+        <div class="preset-bar" role="group" aria-label="Example grammars">
+          <span class="field-hint">Examples</span>
+          <button type="button" class="btn btn-sm u5-gnf-preset" data-val="S -> AB | a&#10;A -> BS | b&#10;B -> SA | a">Mutual recursion</button>
+          <button type="button" class="btn btn-sm u5-gnf-preset" data-val="E -> E+T | T&#10;T -> T*F | F&#10;F -> a">Left-recursive expr</button>
+          <button type="button" class="btn btn-sm u5-gnf-preset" data-val="S -> aSb | ab">aⁿbⁿ</button>
+          <button id="gnf-run-btn" type="button" class="btn btn-primary btn-end">Convert to GNF</button>
+        </div>
+        <div id="gnf-status"></div>
+        <div class="dual-grid">
+          <div class="field-group">
+            <h2 class="col-title">Before</h2>
+            <ul id="gnf-before" class="rule-list"></ul>
           </div>
-          <div class="preset-bar">
-            <button type="button" class="btn btn-sm u5-gnf-preset" data-val="S -> AB | a&#10;A -> BS | b&#10;B -> SA | a">Mutual Recursion</button>
-            <button type="button" class="btn btn-sm u5-gnf-preset" data-val="E -> E+T | T&#10;T -> T*F | F&#10;F -> a">Left-Recursive Expr</button>
-            <button type="button" class="btn btn-sm u5-gnf-preset" data-val="S -> aSb | ab">aⁿbⁿ Grammar</button>
-            <button id="gnf-run-btn" type="button" class="btn btn-primary" style="margin-inline-start:auto;">Convert to GNF</button>
-          </div>
-          <div id="gnf-status"></div>
-          <div class="dual-grid">
-            <div>
-              <h3 class="field-label" style="margin:0 0 0.35rem;">Before (Input CFG)</h3>
-              <ul id="gnf-before" class="rule-list"></ul>
-            </div>
-            <div>
-              <h3 class="field-label" style="margin:0 0 0.35rem;">After (Verified GNF: A → aα)</h3>
-              <ul id="gnf-after" class="rule-list"></ul>
-            </div>
+          <div class="field-group">
+            <h2 class="col-title">After (verified GNF: A → aα)</h2>
+            <ul id="gnf-after" class="rule-list"></ul>
           </div>
         </div>
-
-        <div class="pane-body" style="padding:0;">
-          <h3 class="field-label" style="margin:0;">Step-by-Step GNF Transformation</h3>
-          <div id="gnf-steps" style="display:flex; flex-direction:column; gap:0.65rem;"></div>
-        </div>
+      </div>
+      <div class="col">
+        <h2 class="col-title">Transformation steps</h2>
+        <div id="gnf-steps" class="stack-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- Tab 3: CFL Pumping Lemma -->
+  <!-- CFL pumping lemma -->
   <div role="tabpanel" aria-labelledby="u5-tab-pump" hidden>
     <div class="tabpanel-inner">
       <div class="field-row">
-        <div class="field-group" style="flex:1 1 95px;">
+        <div class="field-group" style="flex:1 1 90px;">
           <label for="u5-p" class="field-label">p</label>
           <input id="u5-p" type="number" min="1" max="6" value="3">
         </div>
         <div class="field-group" style="flex:1 1 110px;">
-          <label for="u5-start" class="field-label">vxy start idx</label>
+          <label for="u5-start" class="field-label">vxy start index</label>
           <input id="u5-start" type="number" min="0" max="17" value="1">
         </div>
-        <div class="field-group" style="flex:1 1 95px;">
+        <div class="field-group" style="flex:1 1 90px;">
           <label for="u5-v" class="field-label">|v|</label>
           <input id="u5-v" type="number" min="0" max="6" value="1">
         </div>
-        <div class="field-group" style="flex:1 1 95px;">
+        <div class="field-group" style="flex:1 1 90px;">
           <label for="u5-x" class="field-label">|x|</label>
           <input id="u5-x" type="number" min="0" max="6" value="1">
         </div>
-        <div class="field-group" style="flex:1 1 95px;">
+        <div class="field-group" style="flex:1 1 90px;">
           <label for="u5-y" class="field-label">|y|</label>
           <input id="u5-y" type="number" min="0" max="6" value="1">
         </div>
-        <div class="field-group" style="flex:1 1 95px;">
+        <div class="field-group" style="flex:1 1 90px;">
           <label for="u5-i" class="field-label">Pump i</label>
           <input id="u5-i" type="number" min="0" max="4" value="2">
         </div>
-        <button id="u5-pump-btn" type="button" class="btn btn-primary">Test Split uvⁱxyⁱz</button>
+        <button id="u5-pump-btn" type="button" class="btn btn-primary">Test split uvⁱxyⁱz</button>
       </div>
       <div id="u5-pump-status"></div>
       <div id="u5-pump-details"></div>
